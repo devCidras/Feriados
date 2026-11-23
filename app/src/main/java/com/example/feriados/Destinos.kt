@@ -1,5 +1,5 @@
 package com.example.feriados
-// teste
+
 // Representa cada destino (ecrã) da barra de navegação.
 // "sealed class" = só existem os destinos definidos neste ficheiro.
 // route: nome único usado pela navegação | icon: ícone da barra | title: texto por baixo do ícone
