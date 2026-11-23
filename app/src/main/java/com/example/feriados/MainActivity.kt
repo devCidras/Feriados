@@ -34,6 +34,7 @@ class MainActivity : ComponentActivity() {
 fun ProgramaPrincipal(modifier: Modifier = Modifier) {
     val navController = rememberNavController()
     Scaffold(
+        bottomBar = { BottomNavigationBar(navController = navController, appItems = Destino.toList) },
         content = { padding ->
             Box(modifier = Modifier.padding(padding)) {
                 AppNavigation(navController = navController)
