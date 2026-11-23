@@ -9,9 +9,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
+// Ecrã que vai mostrar a lista de feriados (por agora só tem o título).
 @Composable
 fun EcraFeriados() {
+    // Column coloca os elementos na vertical; ocupa o ecrã todo, com margem de 16dp.
     Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
+        // Título do ecrã, com letra de tamanho 24.
         Text(text = "Feriados", fontSize = 24.sp)
     }
 }
