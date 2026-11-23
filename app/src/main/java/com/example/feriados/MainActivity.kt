@@ -3,27 +3,27 @@ package com.example.feriados
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.navigation.NavHostController
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.rememberNavController
 import com.example.feriados.ui.theme.FeriadosTheme
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+        //enableEdgeToEdge() // se ativo pode-se não ver barra navegação na parte de baixo do ecrã
         setContent {
             FeriadosTheme {
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    Greeting(
-                        name = "Android",
-                        modifier = Modifier.padding(innerPadding)
-                    )
+                    ProgramaPrincipal()
                 }
             }
         }
@@ -31,17 +31,36 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-fun Greeting(name: String, modifier: Modifier = Modifier) {
-    Text(
-        text = "Hello $name!",
-        modifier = modifier
+fun ProgramaPrincipal(modifier: Modifier = Modifier) {
+    val navController = rememberNavController()
+    Scaffold(
+        content = { padding ->
+            Box(modifier = Modifier.padding(padding)) {
+                AppNavigation(navController = navController)
+            }
+        }
     )
+}
+
+@Composable
+fun AppNavigation(navController: NavHostController) {
+    NavHost(navController, startDestination = Destino.EcraFeriados.route) {
+        composable(Destino.EcraFeriados.route) {
+            EcraFeriados()
+        }
+        composable(Destino.EcraDetalhe.route) {
+            EcraDetalhe()
+        }
+        composable(Destino.EcraPlanos.route) {
+            EcraPlanos()
+        }
+    }
 }
 
 @Preview(showBackground = true)
 @Composable
-fun GreetingPreview() {
+fun ProgramaPrincipalPreview() {
     FeriadosTheme {
-        Greeting("Android")
+        ProgramaPrincipal()
     }
 }
