@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "383639713300",
+    "project_id": "feriados-771f9",
+    "storage_bucket": "feriados-771f9.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:383639713300:android:ce54475f0eb675527dd901",
+        "android_client_info": {
+          "package_name": "com.example.feriados"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAK4_Oz52jCz6xlrIDoToLZxIZlA-Drmes"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

@@ -1,0 +1,204 @@
+package com.example.feriados
+
+import android.util.Patterns
+import android.widget.Toast
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.lifecycle.ViewModel
+import com.google.firebase.FirebaseNetworkException
+import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.auth.FirebaseAuthWeakPasswordException
+
+internal class LoginViewModel : ViewModel() {
+    val auth: FirebaseAuth = FirebaseAuth.getInstance()
+
+    var aAutenticar by mutableStateOf(false)
+        private set
+
+    var erro by mutableStateOf<String?>(null)
+        private set
+
+    fun limparErro() {
+        erro = null
+    }
+
+    fun autenticar(
+        email: String,
+        palavraPasse: String,
+        registar: Boolean,
+        aoConcluir: (String) -> Unit
+    ) {
+        if (aAutenticar) return
+
+        val emailNormalizado = email.trim()
+        erro = when {
+            emailNormalizado.isEmpty() || palavraPasse.isEmpty() -> "Preenche o email e a palavra-passe."
+            !Patterns.EMAIL_ADDRESS.matcher(emailNormalizado).matches() -> "Introduz um email válido."
+            else -> null
+        }
+        if (erro != null) return
+
+        aAutenticar = true
+        val pedido = if (registar) {
+            auth.createUserWithEmailAndPassword(emailNormalizado, palavraPasse)
+        } else {
+            auth.signInWithEmailAndPassword(emailNormalizado, palavraPasse)
+        }
+
+        pedido.addOnCompleteListener { resultado ->
+            aAutenticar = false
+            if (resultado.isSuccessful) {
+                aoConcluir(if (registar) "Conta criada com sucesso!" else "Login efetuado com sucesso!")
+            } else {
+                erro = when (resultado.exception) {
+                    is FirebaseNetworkException -> "Verifica a ligação à internet e tenta novamente."
+                    is FirebaseAuthWeakPasswordException -> "A palavra-passe não cumpre os requisitos do Firebase."
+                    else -> if (registar) {
+                        "Não foi possível registar a conta. Verifica os dados e tenta novamente."
+                    } else {
+                        "Não foi possível iniciar sessão. Confirma o email e a palavra-passe."
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+internal fun EcraLogin(login: LoginViewModel) {
+    var email by rememberSaveable { mutableStateOf("") }
+    var palavraPasse by remember { mutableStateOf("") }
+    val contexto = LocalContext.current.applicationContext
+    val foco = LocalFocusManager.current
+
+    fun autenticar(registar: Boolean) {
+        foco.clearFocus()
+        login.autenticar(email, palavraPasse, registar) { mensagem ->
+            Toast.makeText(contexto, mensagem, Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    Scaffold { padding ->
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(padding)
+                .consumeWindowInsets(padding)
+                .imePadding()
+                .padding(16.dp),
+            contentAlignment = Alignment.Center
+        ) {
+            Column(
+                modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Text("Feriados Login", fontSize = 28.sp)
+                Spacer(Modifier.height(16.dp))
+
+                OutlinedTextField(
+                    value = email,
+                    onValueChange = {
+                        email = it
+                        login.limparErro()
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                    enabled = !login.aAutenticar,
+                    singleLine = true,
+                    label = { Text("Email") },
+                    keyboardOptions = KeyboardOptions(
+                        keyboardType = KeyboardType.Email,
+                        imeAction = ImeAction.Next
+                    )
+                )
+                Spacer(Modifier.height(8.dp))
+
+                OutlinedTextField(
+                    value = palavraPasse,
+                    onValueChange = {
+                        palavraPasse = it
+                        login.limparErro()
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                    enabled = !login.aAutenticar,
+                    singleLine = true,
+                    label = { Text("Palavra-passe") },
+                    visualTransformation = PasswordVisualTransformation(),
+                    keyboardOptions = KeyboardOptions(
+                        keyboardType = KeyboardType.Password,
+                        imeAction = ImeAction.Done
+                    ),
+                    keyboardActions = KeyboardActions(onDone = { autenticar(registar = false) })
+                )
+                Spacer(Modifier.height(16.dp))
+
+                Button(
+                    onClick = { autenticar(registar = false) },
+                    modifier = Modifier.fillMaxWidth(),
+                    enabled = !login.aAutenticar
+                ) {
+                    Text("Entrar")
+                }
+                Spacer(Modifier.height(8.dp))
+
+                OutlinedButton(
+                    onClick = { autenticar(registar = true) },
+                    modifier = Modifier.fillMaxWidth(),
+                    enabled = !login.aAutenticar
+                ) {
+                    Text("Registar Nova Conta")
+                }
+
+                if (login.aAutenticar) {
+                    Spacer(Modifier.height(16.dp))
+                    CircularProgressIndicator(Modifier.size(24.dp))
+                }
+
+                login.erro?.let { mensagem ->
+                    Spacer(Modifier.height(16.dp))
+                    Text(
+                        text = mensagem,
+                        color = MaterialTheme.colorScheme.error,
+                        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
+                    )
+                }
+            }
+        }
+    }
+}

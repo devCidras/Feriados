@@ -4,33 +4,55 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.lifecycle.ViewModelProvider
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.example.feriados.ui.theme.FeriadosTheme
+import com.google.firebase.auth.FirebaseAuth
 
 // Ponto de entrada da app: o Android cria esta Activity quando a app abre.
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         //enableEdgeToEdge() // se ativo pode-se não ver barra navegação na parte de baixo do ecrã
+        val login = ViewModelProvider(this)[LoginViewModel::class.java]
         // setContent define o ecrã com Jetpack Compose (em vez de ficheiros XML).
         setContent {
             // Aplica o tema da app (cores e tipografia, ver pasta ui/theme).
             FeriadosTheme {
-                Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    // Chama o programa principal, que tem a navegação.
-                    ProgramaPrincipal()
-                }
+                FeriadosApp(login)
             }
         }
+    }
+}
+
+@Composable
+private fun FeriadosApp(login: LoginViewModel) {
+    val auth = login.auth
+    var temSessao by remember(auth) { mutableStateOf(auth.currentUser != null) }
+
+    DisposableEffect(auth) {
+        val listener = FirebaseAuth.AuthStateListener { temSessao = it.currentUser != null }
+        auth.addAuthStateListener(listener)
+        onDispose { auth.removeAuthStateListener(listener) }
+    }
+
+    if (temSessao) {
+        ProgramaPrincipal()
+    } else {
+        EcraLogin(login)
     }
 }
 
