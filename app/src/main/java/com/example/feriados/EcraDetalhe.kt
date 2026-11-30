@@ -25,6 +25,8 @@ fun EcraDetalhe(feriado: Feriado?) {
         } else {
             Text(text = feriado.nome, fontSize = 18.sp)
             Text(text = formatarData(feriado.data), fontSize = 14.sp)
+            Spacer(Modifier.height(16.dp))
+            Text(text = descricoes[feriado.nome] ?: "Sem descrição para este feriado.")
         }
     }
 }
