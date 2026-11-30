@@ -86,6 +86,11 @@ fun AppNavigation(navController: NavHostController, uid: String) {
     // Criado fora do NavHost para os ecrãs Detalhe e Planos usarem os mesmos planos.
     // A chave com o uid (identificador da conta) separa os planos de cada utilizador.
     val dadosPlanos = viewModel(key = "planos_$uid") { PlanosViewModel(uid) }
+    // Escuta os planos enquanto esta parte da app está no ecrã; ao terminar sessão, desliga.
+    DisposableEffect(dadosPlanos) {
+        dadosPlanos.ligar()
+        onDispose { dadosPlanos.desligar() }
+    }
 
     // startDestination: o primeiro ecrã a aparecer quando a app abre.
     NavHost(navController, startDestination = Destino.EcraFeriados.route) {
@@ -121,7 +126,9 @@ fun AppNavigation(navController: NavHostController, uid: String) {
                 planos = dadosPlanos.planos,
                 aCarregar = dadosPlanos.aCarregar,
                 erro = dadosPlanos.erro,
-                aoApagar = { dadosPlanos.apagar(it) }
+                aoApagar = { dadosPlanos.apagar(it) },
+                // O listener em FeriadosApp deteta a saída e mostra o ecrã de login.
+                aoTerminarSessao = { FirebaseAuth.getInstance().signOut() }
             )
         }
     }

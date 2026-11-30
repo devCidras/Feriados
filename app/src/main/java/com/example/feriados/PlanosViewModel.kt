@@ -5,6 +5,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.ListenerRegistration
 
 // O que a pessoa quer fazer num feriado. O id é o do documento no Firestore.
 data class Plano(val id: String, val feriado: Feriado, val texto: String)
@@ -34,26 +35,37 @@ internal class PlanosViewModel(uid: String) : ViewModel() {
             .collection("users").document(uid).collection("planos")
     }
 
+    private var escuta: ListenerRegistration? = null
+
     // Fica à escuta: sempre que os planos mudam, a lista do ecrã atualiza-se.
-    // ponytail: a app ainda não tem "terminar sessão". Quando tiver, é preciso voltar a ligar
-    // esta escuta depois de a mesma conta entrar outra vez.
-    private val escuta = colecao?.addSnapshotListener { resultado, falha ->
-        aCarregar = false
-        if (falha != null) {
-            erro = "Não foi possível ler os planos. Fecha a app e tenta novamente."
-        } else if (resultado != null) {
-            planos = resultado.documents.mapNotNull { documento ->
-                val nome = documento.getString("nome")
-                val data = documento.getString("data")
-                val texto = documento.getString("texto")
-                // Ignora documentos a que falte algum campo.
-                if (nome == null || data == null || texto == null) {
-                    null
-                } else {
-                    Plano(documento.id, Feriado(nome, data), texto)
-                }
-            }.sortedBy { it.feriado.data }
+    // É chamada sempre que se entra na parte principal da app (ex.: depois de iniciar sessão).
+    fun ligar() {
+        desligar()
+        erro = null
+        escuta = colecao?.addSnapshotListener { resultado, falha ->
+            aCarregar = false
+            if (falha != null) {
+                erro = "Não foi possível ler os planos. Fecha a app e tenta novamente."
+            } else if (resultado != null) {
+                planos = resultado.documents.mapNotNull { documento ->
+                    val nome = documento.getString("nome")
+                    val data = documento.getString("data")
+                    val texto = documento.getString("texto")
+                    // Ignora documentos a que falte algum campo.
+                    if (nome == null || data == null || texto == null) {
+                        null
+                    } else {
+                        Plano(documento.id, Feriado(nome, data), texto)
+                    }
+                }.sortedBy { it.feriado.data }
+            }
         }
+    }
+
+    // Deixa de escutar (ex.: ao terminar sessão).
+    fun desligar() {
+        escuta?.remove()
+        escuta = null
     }
 
     // Sem internet, o Firestore mostra logo o plano na lista e envia-o quando houver ligação.
@@ -78,6 +90,6 @@ internal class PlanosViewModel(uid: String) : ViewModel() {
 
     // Deixa de escutar quando o ViewModel é destruído.
     override fun onCleared() {
-        escuta?.remove()
+        desligar()
     }
 }
