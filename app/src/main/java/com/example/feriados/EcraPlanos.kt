@@ -2,7 +2,6 @@ package com.example.feriados
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -20,20 +19,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 // Ecrã com os planos do utilizador.
 @Composable
-fun EcraPlanos(
-    planos: List<Plano>,
-    aCarregar: Boolean,
-    erro: String?,
-    aoApagar: (String) -> Unit,
-    aoTerminarSessao: () -> Unit
-) {
+fun EcraPlanos(planos: List<Plano>, aCarregar: Boolean, erro: String?, aoApagar: (String) -> Unit) {
     // Id do plano que se quer apagar; enquanto não for null, aparece a confirmação.
     var idAApagar by rememberSaveable { mutableStateOf<String?>(null) }
 
@@ -60,13 +52,8 @@ fun EcraPlanos(
 
     // Column coloca os elementos na vertical; ocupa o ecrã todo, com margem de 16dp.
     Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
-        Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            // Título do ecrã, com letra de tamanho 24. weight(1f) empurra o botão para a direita.
-            Text(text = "Os meus planos", fontSize = 24.sp, modifier = Modifier.weight(1f))
-            TextButton(onClick = aoTerminarSessao) {
-                Text("Terminar sessão")
-            }
-        }
+        // Título do ecrã, com letra de tamanho 24.
+        Text(text = "Os meus planos", fontSize = 24.sp)
         Spacer(Modifier.height(8.dp))
         if (erro != null) {
             Text(text = erro, color = MaterialTheme.colorScheme.error)

@@ -63,8 +63,10 @@ private fun FeriadosApp(login: LoginViewModel) {
 fun ProgramaPrincipal(modifier: Modifier = Modifier, uid: String = "") {
     // O NavController guarda em que ecrã estamos e permite mudar de ecrã.
     val navController = rememberNavController()
-    // O Scaffold organiza o layout: barra em baixo (bottomBar) e conteúdo ao centro.
+    // O Scaffold organiza o layout: barra no topo, barra em baixo e conteúdo ao centro.
     Scaffold(
+        // O listener em FeriadosApp deteta a saída e mostra o ecrã de login.
+        topBar = { BarraTopo(aoTerminarSessao = { FirebaseAuth.getInstance().signOut() }) },
         // Barra inferior com os 3 botões (Feriados, Detalhe, Planos), definidos em Destino.toList.
         bottomBar = { BottomNavigationBar(navController = navController, appItems = Destino.toList) },
         content = { padding ->
@@ -126,9 +128,7 @@ fun AppNavigation(navController: NavHostController, uid: String) {
                 planos = dadosPlanos.planos,
                 aCarregar = dadosPlanos.aCarregar,
                 erro = dadosPlanos.erro,
-                aoApagar = { dadosPlanos.apagar(it) },
-                // O listener em FeriadosApp deteta a saída e mostra o ecrã de login.
-                aoTerminarSessao = { FirebaseAuth.getInstance().signOut() }
+                aoApagar = { dadosPlanos.apagar(it) }
             )
         }
     }
