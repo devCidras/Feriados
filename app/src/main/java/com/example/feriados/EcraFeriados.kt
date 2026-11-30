@@ -10,27 +10,36 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Card
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.viewmodel.compose.viewModel
 
 // Ecrã com a lista de feriados.
 @Composable
 fun EcraFeriados() {
+    // viewModel() cria o ViewModel na primeira vez e depois devolve sempre o mesmo.
+    val dados = viewModel<FeriadosViewModel>()
+
     // Column coloca os elementos na vertical; ocupa o ecrã todo, com margem de 16dp.
     Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
         // Título do ecrã, com letra de tamanho 24.
         Text(text = "Feriados", fontSize = 24.sp)
         Spacer(Modifier.height(8.dp))
+        // Se o pedido falhar, mostra a mensagem de erro.
+        dados.erro?.let { mensagem ->
+            Text(text = mensagem, color = MaterialTheme.colorScheme.error)
+        }
         // LazyColumn é uma lista com scroll que só desenha os elementos visíveis.
         // spacedBy deixa um espaço de 8dp entre os cartões.
         LazyColumn(
             modifier = Modifier.fillMaxWidth(),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            items(feriadosExemplo) { feriado ->
+            items(dados.feriados) { feriado ->
                 CartaoFeriado(feriado)
             }
         }
