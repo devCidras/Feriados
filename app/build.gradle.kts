@@ -55,6 +55,7 @@ dependencies {
     implementation(libs.androidx.compose.ui.tooling.preview)
     implementation(libs.androidx.compose.material3)
     implementation(libs.firebase.auth)
+    implementation(libs.firebase.firestore)
     // Retrofit faz os pedidos à API; o conversor Gson transforma o JSON em objetos Kotlin.
     implementation(libs.retrofit)
     implementation(libs.retrofit.converter.gson)
