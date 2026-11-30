@@ -16,14 +16,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.lifecycle.viewmodel.compose.viewModel
 
 // Ecrã com a lista de feriados.
 @Composable
-fun EcraFeriados(aoEscolher: (Feriado) -> Unit) {
-    // viewModel() cria o ViewModel na primeira vez e depois devolve sempre o mesmo.
-    val dados = viewModel<FeriadosViewModel>()
-
+internal fun EcraFeriados(dados: FeriadosViewModel, aoEscolher: (Feriado) -> Unit) {
     // Column coloca os elementos na vertical; ocupa o ecrã todo, com margem de 16dp.
     Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
         // Título do ecrã, com letra de tamanho 24.
