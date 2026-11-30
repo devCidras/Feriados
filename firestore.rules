@@ -1,0 +1,42 @@
+rules_version = '2';
+
+// ===============================================================
+// Modelo de dados
+// ===============================================================
+// Coleção: users/{userId}/planos/{planoId}
+// userId: o uid da conta no Firebase Authentication.
+// Campos (todos obrigatórios, não são permitidos outros):
+//   - nome:  texto, 1 a 100 caracteres (nome do feriado)
+//   - data:  texto no formato AAAA-MM-DD (valida só o formato)
+//   - texto: texto, 1 a 500 caracteres (o que a pessoa vai fazer)
+// A app cria, lê e apaga planos. Não os altera.
+// Tudo o que não é permitido aqui fica bloqueado.
+// ===============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Só a própria pessoa, com sessão iniciada, é dona destes dados.
+    function eDono(userId) {
+      return request.auth != null && request.auth.uid == userId;
+    }
+
+    // Confirma os campos, os tipos e os tamanhos de um plano.
+    function planoValido(plano) {
+      return plano.keys().hasAll(['nome', 'data', 'texto'])
+        && plano.keys().hasOnly(['nome', 'data', 'texto'])
+        && plano.nome is string
+        && plano.nome.size() >= 1 && plano.nome.size() <= 100
+        && plano.data is string
+        && plano.data.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && plano.texto is string
+        && plano.texto.size() >= 1 && plano.texto.size() <= 500;
+    }
+
+    match /users/{userId}/planos/{planoId} {
+      allow read, delete: if eDono(userId);
+      allow create: if eDono(userId) && planoValido(request.resource.data);
+      // Sem "allow update": alterar um plano existente é sempre recusado.
+    }
+  }
+}
