@@ -16,6 +16,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -82,6 +83,9 @@ fun AppNavigation(navController: NavHostController) {
     var nomeEscolhido by rememberSaveable { mutableStateOf<String?>(null) }
     var dataEscolhida by rememberSaveable { mutableStateOf<String?>(null) }
 
+    // Criado fora do NavHost para os ecrãs Detalhe e Planos usarem os mesmos planos.
+    val dadosPlanos = viewModel<PlanosViewModel>()
+
     // startDestination: o primeiro ecrã a aparecer quando a app abre.
     NavHost(navController, startDestination = Destino.EcraFeriados.route) {
         // Rota "ecraferiados" -> mostra o ecrã de feriados.
@@ -100,11 +104,19 @@ fun AppNavigation(navController: NavHostController) {
         composable(Destino.EcraDetalhe.route) {
             val nome = nomeEscolhido
             val data = dataEscolhida
-            EcraDetalhe(if (nome != null && data != null) Feriado(nome, data) else null)
+            val feriado = if (nome != null && data != null) Feriado(nome, data) else null
+            EcraDetalhe(feriado, aoGuardarPlano = { escolhido, texto ->
+                dadosPlanos.adicionar(escolhido, texto)
+                // Depois de guardar, mostra a lista de planos.
+                navController.navigate(Destino.EcraPlanos.route) {
+                    popUpTo(Destino.EcraFeriados.route) { saveState = true }
+                    launchSingleTop = true
+                }
+            })
         }
         // Rota "ecraplanos" -> mostra o ecrã dos planos.
         composable(Destino.EcraPlanos.route) {
-            EcraPlanos()
+            EcraPlanos(dadosPlanos.planos)
         }
     }
 }

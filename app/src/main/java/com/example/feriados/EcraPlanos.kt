@@ -1,20 +1,52 @@
 package com.example.feriados
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.Card
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-// Ecrã que vai mostrar os planos do utilizador (por agora só tem o título).
+// Ecrã com os planos do utilizador.
 @Composable
-fun EcraPlanos() {
+fun EcraPlanos(planos: List<Plano>) {
     // Column coloca os elementos na vertical; ocupa o ecrã todo, com margem de 16dp.
     Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
         // Título do ecrã, com letra de tamanho 24.
         Text(text = "Os meus planos", fontSize = 24.sp)
+        Spacer(Modifier.height(8.dp))
+        if (planos.isEmpty()) {
+            Text(text = "Ainda não tens planos. Escolhe um feriado e carrega em \"Fazer plano\".")
+        }
+        LazyColumn(
+            modifier = Modifier.fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            items(planos, key = { it.id }) { plano ->
+                CartaoPlano(plano)
+            }
+        }
+    }
+}
+
+// Um cartão por plano: o que se vai fazer, o feriado e a data.
+@Composable
+private fun CartaoPlano(plano: Plano) {
+    Card(modifier = Modifier.fillMaxWidth()) {
+        Column(modifier = Modifier.padding(16.dp)) {
+            Text(text = plano.texto, fontSize = 18.sp)
+            Spacer(Modifier.height(8.dp))
+            Text(text = plano.feriado.nome, fontSize = 14.sp)
+            Text(text = formatarData(plano.feriado.data), fontSize = 14.sp)
+        }
     }
 }
