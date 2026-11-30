@@ -1,5 +1,6 @@
 package com.example.feriados
 
+import android.content.Context
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -14,6 +15,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -52,7 +54,7 @@ private fun FeriadosApp(login: LoginViewModel) {
     }
 
     if (temSessao) {
-        ProgramaPrincipal()
+        ProgramaPrincipal(uid = auth.currentUser?.uid.orEmpty())
     } else {
         EcraLogin(login)
     }
@@ -60,7 +62,7 @@ private fun FeriadosApp(login: LoginViewModel) {
 
 // Estrutura principal: barra de navegação em baixo + conteúdo do ecrã atual.
 @Composable
-fun ProgramaPrincipal(modifier: Modifier = Modifier) {
+fun ProgramaPrincipal(modifier: Modifier = Modifier, uid: String = "") {
     // O NavController guarda em que ecrã estamos e permite mudar de ecrã.
     val navController = rememberNavController()
     // O Scaffold organiza o layout: barra em baixo (bottomBar) e conteúdo ao centro.
@@ -70,7 +72,7 @@ fun ProgramaPrincipal(modifier: Modifier = Modifier) {
         content = { padding ->
             // O padding evita que o conteúdo fique tapado pela barra de baixo.
             Box(modifier = Modifier.padding(padding)) {
-                AppNavigation(navController = navController)
+                AppNavigation(navController = navController, uid = uid)
             }
         }
     )
@@ -78,13 +80,17 @@ fun ProgramaPrincipal(modifier: Modifier = Modifier) {
 
 // Define que ecrã aparece para cada rota (o "mapa" da navegação).
 @Composable
-fun AppNavigation(navController: NavHostController) {
+fun AppNavigation(navController: NavHostController, uid: String) {
     // Feriado escolhido na lista. Guardado em dois textos para sobreviver à rotação do ecrã.
     var nomeEscolhido by rememberSaveable { mutableStateOf<String?>(null) }
     var dataEscolhida by rememberSaveable { mutableStateOf<String?>(null) }
 
     // Criado fora do NavHost para os ecrãs Detalhe e Planos usarem os mesmos planos.
-    val dadosPlanos = viewModel<PlanosViewModel>()
+    // A chave com o uid (identificador da conta) separa os planos de cada utilizador.
+    val contexto = LocalContext.current.applicationContext
+    val dadosPlanos = viewModel(key = "planos_$uid") {
+        PlanosViewModel(contexto.getSharedPreferences("planos_$uid", Context.MODE_PRIVATE))
+    }
 
     // startDestination: o primeiro ecrã a aparecer quando a app abre.
     NavHost(navController, startDestination = Destino.EcraFeriados.route) {
