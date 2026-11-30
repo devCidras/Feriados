@@ -14,13 +14,11 @@ data class Ponte(
     val totalDias: Int // dias de folga seguidos, contando fins de semana e feriados
 )
 
-// Em cada ponte marcam-se, no máximo, estes dias de férias.
-private const val MAXIMO_POR_PONTE = 4
+// Máximo de dias de férias numa ponte (também mantém o cálculo rápido).
+const val MAXIMO_DIAS_FERIAS = 30
 
-// Sugere as melhores pontes depois de "hoje", sem gastar mais do que "diasDisponiveis".
-// Assume trabalho de segunda a sexta.
-// ponytail: escolhe sempre a ponte que rende mais primeiro; nem sempre dá o máximo total.
-// Se isso fizer falta, trocar por programação dinâmica.
+// Para cada feriado depois de "hoje", sugere a melhor ponte que usa todos os "diasDisponiveis".
+// Cada ponte é uma alternativa: a pessoa escolhe uma. Assume trabalho de segunda a sexta.
 fun sugerirPontes(feriados: List<Feriado>, hoje: String, diasDisponiveis: Int): List<Ponte> {
     // UTC evita problemas com a mudança da hora. (java.time só existe a partir do Android 8.)
     val utc = TimeZone.getTimeZone("UTC")
@@ -74,31 +72,21 @@ fun sugerirPontes(feriados: List<Feriado>, hoje: String, diasDisponiveis: Int): 
         return Ponte(inicio, fim, ferias.sorted(), total)
     }
 
-    val candidatas = datasFeriados
+    if (diasDisponiveis !in 1..MAXIMO_DIAS_FERIAS) return emptyList()
+
+    return datasFeriados
         // Um feriado ao fim de semana não dá folga extra.
         .filter { it > hoje && !fimDeSemana(it) }
-        .flatMap { feriado ->
-            (1..MAXIMO_POR_PONTE).flatMap { marcados ->
-                (0..marcados).map { antes -> criarPonte(feriado, antes, marcados - antes) }
-            }
+        .mapNotNull { feriado ->
+            // Experimenta todas as formas de repartir os dias entre antes e depois do feriado.
+            (0..diasDisponiveis)
+                .map { antes -> criarPonte(feriado, antes, diasDisponiveis - antes) }
+                // Só se podem marcar férias a partir de amanhã.
+                .filter { ponte -> ponte.diasFerias.all { it > hoje } }
+                // Fica com a que dá mais dias seguidos; em caso de empate, a que começa mais cedo.
+                .minWithOrNull(compareByDescending<Ponte> { it.totalDias }.thenBy { it.inicio })
         }
-        // Só se podem marcar férias a partir de amanhã.
-        .filter { ponte -> ponte.diasFerias.all { it > hoje } }
-        // Primeiro as que rendem mais; em caso de empate, as que gastam menos e vêm mais cedo.
-        .sortedWith(
-            compareByDescending<Ponte> { it.totalDias.toDouble() / it.diasFerias.size }
-                .thenBy { it.diasFerias.size }
-                .thenBy { it.inicio }
-        )
-
-    val escolhidas = mutableListOf<Ponte>()
-    var restantes = diasDisponiveis
-    for (ponte in candidatas) {
-        val sobrepoe = escolhidas.any { ponte.inicio <= it.fim && it.inicio <= ponte.fim }
-        if (ponte.diasFerias.size <= restantes && !sobrepoe) {
-            escolhidas.add(ponte)
-            restantes -= ponte.diasFerias.size
-        }
-    }
-    return escolhidas.sortedBy { it.inicio }
+        // Dois feriados próximos podem dar a mesma ponte.
+        .distinct()
+        .sortedBy { it.inicio }
 }

@@ -62,11 +62,13 @@ fun EcraPlanos(feriados: List<Feriado>, erro: String?) {
             Text(text = erro, color = MaterialTheme.colorScheme.error)
         } else if (feriados.isEmpty()) {
             Text(text = "A carregar os feriados…")
+        } else if (dias > MAXIMO_DIAS_FERIAS) {
+            Text(text = "Escreve no máximo $MAXIMO_DIAS_FERIAS dias.")
         } else if (dias > 0 && pontes.isEmpty()) {
             Text(text = "Não há sugestões para esse número de dias.")
         } else if (dias > 0) {
-            val usados = pontes.sumOf { it.diasFerias.size }
-            Text(text = "Dias usados nas sugestões: $usados de $dias")
+            val frase = if (dias == 1) "usa o teu dia" else "usa os teus $dias dias"
+            Text(text = "Escolhe uma opção. Cada uma $frase de férias.")
             Spacer(Modifier.height(8.dp))
             LazyColumn(
                 modifier = Modifier.fillMaxWidth(),

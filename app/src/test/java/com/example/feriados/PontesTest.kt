@@ -15,6 +15,16 @@ class PontesTest {
     }
 
     @Test
+    fun comDoisDiasUsaOsDoisNaMesmaPonte() {
+        val pontes = sugerirPontes(feriados, hoje = "2026-11-30", diasDisponiveis = 2)
+
+        assertEquals(
+            listOf(Ponte("2026-12-04", "2026-12-08", listOf("2026-12-04", "2026-12-07"), 5)),
+            pontes
+        )
+    }
+
+    @Test
     fun semDiasDeFeriasNaoHaSugestoes() {
         assertEquals(emptyList<Ponte>(), sugerirPontes(feriados, "2026-11-30", 0))
     }
