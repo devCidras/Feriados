@@ -122,7 +122,7 @@ fun AppNavigation(navController: NavHostController, uid: String) {
         }
         // Rota "ecraplanos" -> mostra o ecrã dos planos.
         composable(Destino.EcraPlanos.route) {
-            EcraPlanos(dadosPlanos.planos)
+            EcraPlanos(dadosPlanos.planos, aoApagar = { dadosPlanos.apagar(it) })
         }
     }
 }

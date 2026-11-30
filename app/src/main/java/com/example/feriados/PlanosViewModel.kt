@@ -26,6 +26,11 @@ internal class PlanosViewModel(private val guardados: SharedPreferences) : ViewM
         gravar()
     }
 
+    fun apagar(id: String) {
+        planos = planos.filterNot { it.id == id }
+        gravar()
+    }
+
     // Lê a lista guardada como texto JSON. Na primeira vez está vazia.
     private fun ler(): List<Plano> {
         val lista = JSONArray(guardados.getString(CHAVE_PLANOS, "[]"))
