@@ -23,6 +23,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -57,6 +58,31 @@ internal class LoginViewModel : ViewModel() {
 
     fun limparErro() {
         erro = null
+    }
+
+    fun recuperarPalavraPasse(email: String, aoConcluir: (String) -> Unit) {
+        if (aAutenticar) return
+
+        val emailNormalizado = email.trim()
+        erro = when {
+            emailNormalizado.isEmpty() -> "Preenche o email para recuperar a palavra-passe."
+            !Patterns.EMAIL_ADDRESS.matcher(emailNormalizado).matches() -> "Introduz um email válido."
+            else -> null
+        }
+        if (erro != null) return
+
+        aAutenticar = true
+        auth.sendPasswordResetEmail(emailNormalizado).addOnCompleteListener { resultado ->
+            aAutenticar = false
+            if (resultado.isSuccessful) {
+                aoConcluir("Se existir uma conta com este email, vais receber um link. Vê também o spam.")
+            } else {
+                erro = when (resultado.exception) {
+                    is FirebaseNetworkException -> "Verifica a ligação à internet e tenta novamente."
+                    else -> "Não foi possível enviar o email. Tenta novamente."
+                }
+            }
+        }
     }
 
     fun autenticar(
@@ -183,6 +209,18 @@ internal fun EcraLogin(login: LoginViewModel) {
                     enabled = !login.aAutenticar
                 ) {
                     Text("Registar Nova Conta")
+                }
+
+                TextButton(
+                    onClick = {
+                        foco.clearFocus()
+                        login.recuperarPalavraPasse(email) { mensagem ->
+                            Toast.makeText(contexto, mensagem, Toast.LENGTH_LONG).show()
+                        }
+                    },
+                    enabled = !login.aAutenticar
+                ) {
+                    Text("Esqueci-me da palavra-passe")
                 }
 
                 if (login.aAutenticar) {
