@@ -11,6 +11,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -24,7 +25,7 @@ import androidx.compose.ui.unit.sp
 
 // Ecrã com os planos do utilizador.
 @Composable
-fun EcraPlanos(planos: List<Plano>, aoApagar: (String) -> Unit) {
+fun EcraPlanos(planos: List<Plano>, aCarregar: Boolean, erro: String?, aoApagar: (String) -> Unit) {
     // Id do plano que se quer apagar; enquanto não for null, aparece a confirmação.
     var idAApagar by rememberSaveable { mutableStateOf<String?>(null) }
 
@@ -54,7 +55,12 @@ fun EcraPlanos(planos: List<Plano>, aoApagar: (String) -> Unit) {
         // Título do ecrã, com letra de tamanho 24.
         Text(text = "Os meus planos", fontSize = 24.sp)
         Spacer(Modifier.height(8.dp))
-        if (planos.isEmpty()) {
+        if (erro != null) {
+            Text(text = erro, color = MaterialTheme.colorScheme.error)
+        }
+        if (aCarregar) {
+            Text(text = "A carregar os planos…")
+        } else if (planos.isEmpty() && erro == null) {
             Text(text = "Ainda não tens planos. Escolhe um feriado e carrega em \"Fazer plano\".")
         }
         LazyColumn(

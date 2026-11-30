@@ -61,7 +61,7 @@ private fun FormularioPlano(feriado: Feriado, aoGuardar: (Feriado, String) -> Un
 
     OutlinedTextField(
         value = texto,
-        onValueChange = { texto = it },
+        onValueChange = { texto = it.take(MAXIMO_TEXTO_PLANO) },
         label = { Text("O que vais fazer?") },
         placeholder = { Text("Ex.: jantar fora") },
         modifier = Modifier.fillMaxWidth()
