@@ -60,10 +60,15 @@ internal class LoginViewModel : ViewModel() {
         erro = null
     }
 
+    // Pede ao Firebase que envie um email com um link para definir uma nova palavra-passe.
+    // "aoConcluir" é chamada com a mensagem a mostrar quando o pedido corre bem.
     fun recuperarPalavraPasse(email: String, aoConcluir: (String) -> Unit) {
+        // Se já houver um pedido a decorrer, não começa outro.
         if (aAutenticar) return
 
+        // Tira os espaços no início e no fim do email.
         val emailNormalizado = email.trim()
+        // Valida o email antes de contactar o Firebase (aqui não é preciso a palavra-passe).
         erro = when {
             emailNormalizado.isEmpty() -> "Preenche o email para recuperar a palavra-passe."
             !Patterns.EMAIL_ADDRESS.matcher(emailNormalizado).matches() -> "Introduz um email válido."
@@ -71,10 +76,12 @@ internal class LoginViewModel : ViewModel() {
         }
         if (erro != null) return
 
+        // Enquanto o pedido decorre, os campos e botões ficam desativados e aparece o indicador.
         aAutenticar = true
         auth.sendPasswordResetEmail(emailNormalizado).addOnCompleteListener { resultado ->
             aAutenticar = false
             if (resultado.isSuccessful) {
+                // A mensagem não confirma se a conta existe, para não revelar quem está registado.
                 aoConcluir("Se existir uma conta com este email, vais receber um link. Vê também o spam.")
             } else {
                 erro = when (resultado.exception) {
@@ -211,8 +218,10 @@ internal fun EcraLogin(login: LoginViewModel) {
                     Text("Registar Nova Conta")
                 }
 
+                // Botão para recuperar a palavra-passe: usa o email escrito no campo acima.
                 TextButton(
                     onClick = {
+                        // Fecha o teclado antes de fazer o pedido.
                         foco.clearFocus()
                         login.recuperarPalavraPasse(email) { mensagem ->
                             Toast.makeText(contexto, mensagem, Toast.LENGTH_LONG).show()
