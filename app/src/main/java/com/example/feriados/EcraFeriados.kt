@@ -20,7 +20,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 
 // Ecrã com a lista de feriados.
 @Composable
-fun EcraFeriados() {
+fun EcraFeriados(aoEscolher: (Feriado) -> Unit) {
     // viewModel() cria o ViewModel na primeira vez e depois devolve sempre o mesmo.
     val dados = viewModel<FeriadosViewModel>()
 
@@ -40,7 +40,7 @@ fun EcraFeriados() {
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             items(dados.feriados) { feriado ->
-                CartaoFeriado(feriado)
+                CartaoFeriado(feriado, aoClicar = { aoEscolher(feriado) })
             }
         }
     }
@@ -48,8 +48,8 @@ fun EcraFeriados() {
 
 // Um cartão da lista: o nome do feriado e a data por baixo.
 @Composable
-private fun CartaoFeriado(feriado: Feriado) {
-    Card(modifier = Modifier.fillMaxWidth()) {
+private fun CartaoFeriado(feriado: Feriado, aoClicar: () -> Unit) {
+    Card(onClick = aoClicar, modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(16.dp)) {
             Text(text = feriado.nome, fontSize = 18.sp)
             Text(text = formatarData(feriado.data), fontSize = 14.sp)

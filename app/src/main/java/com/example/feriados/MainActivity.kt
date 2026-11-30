@@ -11,6 +11,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
@@ -77,15 +78,29 @@ fun ProgramaPrincipal(modifier: Modifier = Modifier) {
 // Define que ecrã aparece para cada rota (o "mapa" da navegação).
 @Composable
 fun AppNavigation(navController: NavHostController) {
+    // Feriado escolhido na lista. Guardado em dois textos para sobreviver à rotação do ecrã.
+    var nomeEscolhido by rememberSaveable { mutableStateOf<String?>(null) }
+    var dataEscolhida by rememberSaveable { mutableStateOf<String?>(null) }
+
     // startDestination: o primeiro ecrã a aparecer quando a app abre.
     NavHost(navController, startDestination = Destino.EcraFeriados.route) {
         // Rota "ecraferiados" -> mostra o ecrã de feriados.
         composable(Destino.EcraFeriados.route) {
-            EcraFeriados()
+            EcraFeriados(aoEscolher = { feriado ->
+                nomeEscolhido = feriado.nome
+                dataEscolhida = feriado.data
+                // Mesmas opções da barra inferior, para os separadores continuarem a funcionar bem.
+                navController.navigate(Destino.EcraDetalhe.route) {
+                    popUpTo(Destino.EcraFeriados.route) { saveState = true }
+                    launchSingleTop = true
+                }
+            })
         }
         // Rota "ecradetalhe" -> mostra o ecrã de detalhe.
         composable(Destino.EcraDetalhe.route) {
-            EcraDetalhe()
+            val nome = nomeEscolhido
+            val data = dataEscolhida
+            EcraDetalhe(if (nome != null && data != null) Feriado(nome, data) else null)
         }
         // Rota "ecraplanos" -> mostra o ecrã dos planos.
         composable(Destino.EcraPlanos.route) {
