@@ -2,6 +2,7 @@ package com.example.feriados
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -12,6 +13,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -25,9 +27,49 @@ import androidx.compose.ui.unit.sp
 
 // Ecrã com os planos do utilizador.
 @Composable
-fun EcraPlanos(planos: List<Plano>, aCarregar: Boolean, erro: String?, aoApagar: (String) -> Unit) {
+fun EcraPlanos(
+    planos: List<Plano>,
+    aCarregar: Boolean,
+    erro: String?,
+    aoEditar: (String, String) -> Unit,
+    aoApagar: (String) -> Unit
+) {
     // Id do plano que se quer apagar; enquanto não for null, aparece a confirmação.
     var idAApagar by rememberSaveable { mutableStateOf<String?>(null) }
+    // Id do plano que se está a editar e o texto que se está a escrever.
+    var idAEditar by rememberSaveable { mutableStateOf<String?>(null) }
+    var textoEditado by rememberSaveable { mutableStateOf("") }
+
+    idAEditar?.let { id ->
+        AlertDialog(
+            onDismissRequest = { idAEditar = null },
+            title = { Text("Editar plano") },
+            text = {
+                OutlinedTextField(
+                    value = textoEditado,
+                    onValueChange = { textoEditado = it.take(MAXIMO_TEXTO_PLANO) },
+                    modifier = Modifier.fillMaxWidth()
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        aoEditar(id, textoEditado)
+                        idAEditar = null
+                    },
+                    // Não deixa guardar um plano vazio.
+                    enabled = textoEditado.isNotBlank()
+                ) {
+                    Text("Guardar")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { idAEditar = null }) {
+                    Text("Cancelar")
+                }
+            }
+        )
+    }
 
     idAApagar?.let { id ->
         AlertDialog(
@@ -68,7 +110,14 @@ fun EcraPlanos(planos: List<Plano>, aCarregar: Boolean, erro: String?, aoApagar:
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             items(planos, key = { it.id }) { plano ->
-                CartaoPlano(plano, aoApagar = { idAApagar = plano.id })
+                CartaoPlano(
+                    plano,
+                    aoEditar = {
+                        textoEditado = plano.texto
+                        idAEditar = plano.id
+                    },
+                    aoApagar = { idAApagar = plano.id }
+                )
             }
         }
     }
@@ -76,15 +125,20 @@ fun EcraPlanos(planos: List<Plano>, aCarregar: Boolean, erro: String?, aoApagar:
 
 // Um cartão por plano: o que se vai fazer, o feriado e a data.
 @Composable
-private fun CartaoPlano(plano: Plano, aoApagar: () -> Unit) {
+private fun CartaoPlano(plano: Plano, aoEditar: () -> Unit, aoApagar: () -> Unit) {
     Card(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(16.dp)) {
             Text(text = plano.texto, fontSize = 18.sp)
             Spacer(Modifier.height(8.dp))
             Text(text = plano.feriado.nome, fontSize = 14.sp)
             Text(text = formatarData(plano.feriado.data), fontSize = 14.sp)
-            TextButton(onClick = aoApagar) {
-                Text("Apagar")
+            Row {
+                TextButton(onClick = aoEditar) {
+                    Text("Editar")
+                }
+                TextButton(onClick = aoApagar) {
+                    Text("Apagar")
+                }
             }
         }
     }

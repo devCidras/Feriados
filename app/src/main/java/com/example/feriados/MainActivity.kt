@@ -128,6 +128,7 @@ fun AppNavigation(navController: NavHostController, uid: String) {
                 planos = dadosPlanos.planos,
                 aCarregar = dadosPlanos.aCarregar,
                 erro = dadosPlanos.erro,
+                aoEditar = { id, texto -> dadosPlanos.editar(id, texto) },
                 aoApagar = { dadosPlanos.apagar(it) }
             )
         }
