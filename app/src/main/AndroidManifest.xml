@@ -3,6 +3,8 @@
 
     <!-- Necessário para pedir os feriados à API. -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Necessário para saber se o telemóvel tem ligação à internet (ex.: modo avião). -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
 
     <application
         android:allowBackup="true"
