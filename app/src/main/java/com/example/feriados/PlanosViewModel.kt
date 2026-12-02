@@ -16,7 +16,7 @@ const val MAXIMO_TEXTO_PLANO = 500
 // Nome (ID) da base de dados criada na consola do Firebase.
 private const val BASE_DE_DADOS = "feriados"
 
-// Lê, cria e apaga os planos da conta "uid" no Firestore, em users/{uid}/planos.
+// Lê, cria, edita e apaga os planos da conta "uid" no Firestore, em users/{uid}/planos.
 internal class PlanosViewModel(uid: String) : ViewModel() {
     var planos by mutableStateOf<List<Plano>>(emptyList())
         private set
@@ -78,6 +78,14 @@ internal class PlanosViewModel(uid: String) : ViewModel() {
         )
         colecao?.add(campos)?.addOnFailureListener {
             erro = "Não foi possível guardar o plano."
+        }
+    }
+
+    // Muda só o texto do plano; o feriado fica igual.
+    fun editar(id: String, texto: String) {
+        erro = null
+        colecao?.document(id)?.update("texto", texto.trim())?.addOnFailureListener {
+            erro = "Não foi possível editar o plano."
         }
     }
 
