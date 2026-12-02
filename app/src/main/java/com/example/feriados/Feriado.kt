@@ -25,9 +25,11 @@ fun diasAte(data: String, hoje: String = hojeEmTexto()): Int {
 }
 
 // Converte o número de dias numa frase: "É hoje", "Amanhã" ou "Faltam 6 dias".
-fun textoDias(dias: Int): String = when (dias) {
-    0 -> "É hoje"
-    1 -> "Amanhã"
+// Os planos podem ser de feriados que já passaram, por isso também há "Já passou".
+fun textoDias(dias: Int): String = when {
+    dias < 0 -> "Já passou"
+    dias == 0 -> "É hoje"
+    dias == 1 -> "Amanhã"
     else -> "Faltam $dias dias"
 }
 
