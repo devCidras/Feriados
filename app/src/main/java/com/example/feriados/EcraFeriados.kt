@@ -48,6 +48,11 @@ private fun CartaoFeriado(feriado: Feriado, aoClicar: () -> Unit) {
         Column(modifier = Modifier.padding(16.dp)) {
             Text(text = feriado.nome, fontSize = 18.sp)
             Text(text = formatarData(feriado.data), fontSize = 14.sp)
+            Text(
+                text = textoDias(diasAte(feriado.data)),
+                fontSize = 14.sp,
+                color = MaterialTheme.colorScheme.primary
+            )
         }
     }
 }

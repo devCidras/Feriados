@@ -13,5 +13,21 @@ fun formatarData(data: String): String {
         .replaceFirstChar { it.titlecase(portugues) }
 }
 
+// Quantos dias faltam até à data (0 = hoje). Arredonda porque a mudança de hora
+// faz alguns dias terem 23 ou 25 horas.
+fun diasAte(data: String, hoje: String = hojeEmTexto()): Int {
+    val formato = SimpleDateFormat("yyyy-MM-dd", Locale.US)
+    val dia = formato.parse(data)?.time ?: return 0
+    val agora = formato.parse(hoje)?.time ?: return 0
+    return Math.round((dia - agora) / 86_400_000.0).toInt()
+}
+
+// Converte o número de dias numa frase: "É hoje", "Amanhã" ou "Faltam 6 dias".
+fun textoDias(dias: Int): String = when (dias) {
+    0 -> "É hoje"
+    1 -> "Amanhã"
+    else -> "Faltam $dias dias"
+}
+
 // Um feriado. A data é texto no formato AAAA-MM-DD (ex.: "2026-12-25").
 data class Feriado(val nome: String, val data: String)
