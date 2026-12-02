@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="azul_principal">#FF1565C0</color>
+    <!-- Fundo do ícone da app. -->
+    <color name="icone_fundo">#FFFFFFFF</color>
 </resources>
