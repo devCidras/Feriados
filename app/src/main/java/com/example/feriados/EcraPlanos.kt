@@ -132,6 +132,13 @@ private fun CartaoPlano(plano: Plano, aoEditar: () -> Unit, aoApagar: () -> Unit
             Spacer(Modifier.height(8.dp))
             Text(text = plano.feriado.nome, fontSize = 14.sp)
             Text(text = formatarData(plano.feriado.data), fontSize = 14.sp)
+            Text(
+                text = textoDias(diasAte(plano.feriado.data)),
+                fontSize = 14.sp,
+                color = MaterialTheme.colorScheme.primary
+            )
+            // Só aparece quando o feriado calha ao fim de semana.
+            fimDeSemana(plano.feriado.data)?.let { Text(text = it, fontSize = 14.sp) }
             Row {
                 TextButton(onClick = aoEditar) {
                     Text("Editar")
