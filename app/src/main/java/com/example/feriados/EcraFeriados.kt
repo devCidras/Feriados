@@ -2,10 +2,8 @@ package com.example.feriados
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -26,9 +24,6 @@ fun EcraFeriados(aoEscolher: (Feriado) -> Unit) {
 
     // Column coloca os elementos na vertical; ocupa o ecrã todo, com margem de 16dp.
     Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
-        // Título do ecrã, com letra de tamanho 24.
-        Text(text = "Feriados", fontSize = 24.sp)
-        Spacer(Modifier.height(8.dp))
         // Se o pedido falhar, mostra a mensagem de erro.
         dados.erro?.let { mensagem ->
             Text(text = mensagem, color = MaterialTheme.colorScheme.error)
