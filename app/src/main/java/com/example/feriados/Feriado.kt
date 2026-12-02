@@ -1,6 +1,8 @@
 package com.example.feriados
 
 import java.text.SimpleDateFormat
+import java.util.Calendar
+import java.util.GregorianCalendar
 import java.util.Locale
 
 // Converte "2026-12-25" em "Sexta-feira, 25 de dezembro de 2026".
@@ -27,6 +29,17 @@ fun textoDias(dias: Int): String = when (dias) {
     0 -> "É hoje"
     1 -> "Amanhã"
     else -> "Faltam $dias dias"
+}
+
+// Avisa quando o feriado calha a um sábado ou domingo (não dá folga extra).
+// Devolve null nos outros dias da semana.
+fun fimDeSemana(data: String): String? {
+    val dia = SimpleDateFormat("yyyy-MM-dd", Locale.US).parse(data) ?: return null
+    return when (GregorianCalendar().apply { time = dia }.get(Calendar.DAY_OF_WEEK)) {
+        Calendar.SATURDAY -> "Calha a um sábado"
+        Calendar.SUNDAY -> "Calha a um domingo"
+        else -> null
+    }
 }
 
 // Um feriado. A data é texto no formato AAAA-MM-DD (ex.: "2026-12-25").
