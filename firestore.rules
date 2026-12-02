@@ -9,7 +9,7 @@ rules_version = '2';
 //   - nome:  texto, 1 a 100 caracteres (nome do feriado)
 //   - data:  texto no formato AAAA-MM-DD (valida só o formato)
 //   - texto: texto, 1 a 500 caracteres (o que a pessoa vai fazer)
-// A app cria, lê e apaga planos. Não os altera.
+// A app cria, lê, apaga e edita planos (na edição só muda o texto).
 // Tudo o que não é permitido aqui fica bloqueado.
 // ===============================================================
 
@@ -36,7 +36,10 @@ service cloud.firestore {
     match /users/{userId}/planos/{planoId} {
       allow read, delete: if eDono(userId);
       allow create: if eDono(userId) && planoValido(request.resource.data);
-      // Sem "allow update": alterar um plano existente é sempre recusado.
+      // Só se pode alterar o texto: o nome e a data do feriado têm de ficar iguais.
+      allow update: if eDono(userId) && planoValido(request.resource.data)
+        && request.resource.data.nome == resource.data.nome
+        && request.resource.data.data == resource.data.data;
     }
   }
 }
