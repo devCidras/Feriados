@@ -17,7 +17,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 @Composable
 fun BottomNavigationBar(navController: NavController, appItems: List<Destino>) {
     // Fundo roxo (cor definida em res/values/colors.xml) e conteúdo branco.
-    BottomNavigation(backgroundColor = colorResource(id = R.color.purple_700), contentColor = Color.White) {
+    BottomNavigation(backgroundColor = colorResource(id = R.color.azul_principal), contentColor = Color.White) {
         // Observa o ecrã atual; quando muda, a barra atualiza-se sozinha.
         val navBackStackEntry by navController.currentBackStackEntryAsState()
         val currentRoute = navBackStackEntry?.destination?.route

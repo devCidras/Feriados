@@ -46,7 +46,7 @@ fun BarraTopo(aoTerminarSessao: () -> Unit) {
         },
         // As mesmas cores da barra de navegação em baixo.
         colors = TopAppBarDefaults.topAppBarColors(
-            containerColor = colorResource(id = R.color.purple_700),
+            containerColor = colorResource(id = R.color.azul_principal),
             titleContentColor = Color.White,
             actionIconContentColor = Color.White
         )
