@@ -2,6 +2,7 @@ package com.example.feriados
 
 import android.util.Patterns
 import android.widget.Toast
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -34,6 +35,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
@@ -162,6 +164,13 @@ internal fun EcraLogin(login: LoginViewModel) {
                 modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
+                // O logo da app, por cima do título.
+                Image(
+                    painter = painterResource(R.drawable.logo_feriados),
+                    contentDescription = "Logótipo da app Feriados",
+                    modifier = Modifier.size(120.dp)
+                )
+                Spacer(Modifier.height(8.dp))
                 Text("Feriados Login", fontSize = 28.sp)
                 Spacer(Modifier.height(16.dp))
 
