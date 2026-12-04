@@ -1,0 +1,103 @@
+<p align="center">
+  <img src="app/src/main/res/drawable-nodpi/logo_feriados.png" alt="Logótipo da app Feriados" width="120">
+</p>
+
+<h1 align="center">Feriados</h1>
+
+<p align="center">
+  App Android que mostra os próximos feriados nacionais de Portugal<br>
+  e deixa fazer planos para cada um deles.
+</p>
+
+<p align="center">
+  <img alt="Kotlin" src="https://img.shields.io/badge/Kotlin-2.4-7F52FF?logo=kotlin&logoColor=white">
+  <img alt="Jetpack Compose" src="https://img.shields.io/badge/Jetpack%20Compose-Material%203-4285F4?logo=jetpackcompose&logoColor=white">
+  <img alt="Firebase" src="https://img.shields.io/badge/Firebase-Auth%20%2B%20Firestore-FFCA28?logo=firebase&logoColor=black">
+  <img alt="Android 7.0+" src="https://img.shields.io/badge/Android-7.0%2B-3DDC84?logo=android&logoColor=white">
+</p>
+
+## Capturas de ecrã
+
+<table>
+  <tr>
+    <td align="center"><img src="docs/capturas/1-login.png" width="170" alt="Ecrã de login"></td>
+    <td align="center"><img src="docs/capturas/2-lista.png" width="170" alt="Lista de feriados"></td>
+    <td align="center"><img src="docs/capturas/3-detalhe.png" width="170" alt="Detalhe de um feriado"></td>
+    <td align="center"><img src="docs/capturas/4-planos.png" width="170" alt="Os meus planos"></td>
+    <td align="center"><img src="docs/capturas/5-sem-internet.png" width="170" alt="Lista sem internet"></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>Login</sub></td>
+    <td align="center"><sub>Próximos feriados</sub></td>
+    <td align="center"><sub>Detalhe</sub></td>
+    <td align="center"><sub>Os meus planos</sub></td>
+    <td align="center"><sub>Sem internet</sub></td>
+  </tr>
+</table>
+
+## Funcionalidades
+
+- **Próximos feriados nacionais**, obtidos da API [Nager.Date](https://date.nager.at), com a data por extenso em português.
+- **Contagem de dias** em cada feriado ("Faltam 6 dias", "Amanhã", "É hoje") e aviso quando calha a um sábado ou domingo.
+- **Detalhe** com uma explicação de porque é que o dia é feriado.
+- **Planos** para cada feriado, ligados à conta e guardados no Firestore: criar, editar e apagar. A lista atualiza-se em tempo real.
+- **Funciona sem internet:** a última lista de feriados fica guardada no telemóvel. A app avisa quando perde a ligação e atualiza sozinha quando ela volta.
+- **Conta de utilizador** com email e palavra-passe (Firebase Authentication): iniciar sessão, registar e recuperar a palavra-passe.
+
+## Tecnologias
+
+| Para quê | O quê |
+|---|---|
+| Linguagem | Kotlin |
+| Interface | Jetpack Compose com Material 3 |
+| Navegação | Navigation Compose, com barra de navegação em baixo |
+| Pedidos à API | Retrofit com conversor Gson |
+| Autenticação | Firebase Authentication |
+| Base de dados | Cloud Firestore |
+| Cache local | SharedPreferences |
+| Versões do Android | minSdk 24 (Android 7.0), compileSdk e targetSdk 36 |
+
+## Estrutura do código
+
+Todo o código está em [`app/src/main/java/com/example/feriados`](app/src/main/java/com/example/feriados).
+
+| Ficheiro | O que faz |
+|---|---|
+| `MainActivity.kt` | Ponto de entrada: decide entre login e app principal e define a navegação |
+| `EcraLogin.kt` | Ecrã de login, registo e recuperação de palavra-passe |
+| `EcraFeriados.kt` | Lista dos próximos feriados |
+| `EcraDetalhe.kt` | Detalhe de um feriado e formulário "Fazer plano" |
+| `EcraPlanos.kt` | Lista dos planos, com editar e apagar |
+| `BarraTopo.kt`, `Utilitarios.kt`, `Destinos.kt` | Barra do topo, barra de navegação inferior e destinos |
+| `FeriadosViewModel.kt` | Estado da lista: pede à API, usa a cache e avisa quando não há internet |
+| `PlanosViewModel.kt` | Lê, cria, edita e apaga planos no Firestore |
+| `ApiFeriados.kt`, `ProximosFeriados.kt` | Serviço Retrofit e filtro dos feriados nacionais futuros |
+| `Feriado.kt` | Modelo do feriado, formatação de datas, contagem de dias e fim de semana |
+| `CacheFeriados.kt`, `LigacaoInternet.kt` | Cache no telemóvel e deteção de perda de ligação |
+| `Descricoes.kt` | Explicação de cada feriado |
+| `ui/theme` | Cores e tipografia |
+
+Fora do código: [`firestore.rules`](firestore.rules) tem as regras de segurança da base de dados e [`plano.md`](plano.md) as regras de trabalho do projeto.
+
+## Como correr
+
+1. Instala o [Android Studio](https://developer.android.com/studio) e clona o repositório.
+2. Abre a pasta do projeto, espera que o Gradle sincronize e corre a app num emulador ou telemóvel com Android 7.0 ou superior.
+
+### Usar o teu próprio projeto Firebase
+
+O ficheiro `app/google-services.json` liga a app ao projeto Firebase do autor. Para usares o teu:
+
+1. Cria um projeto na [consola do Firebase](https://console.firebase.google.com) e adiciona uma app Android com o id `com.example.feriados`.
+2. Descarrega o `google-services.json` e substitui o que está em `app/`.
+3. Em **Authentication**, ativa o método **Email/palavra-passe**.
+4. Em **Firestore Database**, cria uma base de dados com o ID `feriados`.
+5. No separador **Regras**, cola o conteúdo de [`firestore.rules`](firestore.rules) e publica.
+
+## Segurança dos dados
+
+Cada pessoa só consegue ler e alterar os seus planos, guardados em `users/{uid}/planos`. As regras do Firestore validam os campos e o tamanho do texto (até 500 caracteres) e, ao editar um plano, só o texto pode mudar.
+
+## Forma de trabalhar
+
+O projeto segue as regras de [`plano.md`](plano.md): passos pequenos, um commit por passo e mensagens de commit em português.
