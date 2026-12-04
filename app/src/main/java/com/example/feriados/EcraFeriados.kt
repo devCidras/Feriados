@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -34,9 +35,35 @@ fun EcraFeriados(aoEscolher: (Feriado) -> Unit) {
             modifier = Modifier.fillMaxWidth(),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            items(dados.feriados) { feriado ->
+            // O primeiro da lista é o próximo feriado: ganha um cartão grande no topo.
+            dados.feriados.firstOrNull()?.let { proximo ->
+                item { CartaoDestaque(proximo, aoClicar = { aoEscolher(proximo) }) }
+            }
+            items(dados.feriados.drop(1)) { feriado ->
                 CartaoFeriado(feriado, aoClicar = { aoEscolher(feriado) })
             }
+        }
+    }
+}
+
+// Cartão grande do próximo feriado, com os dias que faltam em destaque.
+@Composable
+private fun CartaoDestaque(feriado: Feriado, aoClicar: () -> Unit) {
+    Card(
+        onClick = aoClicar,
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)
+    ) {
+        Column(modifier = Modifier.padding(20.dp)) {
+            Text(text = "Próximo feriado", fontSize = 14.sp)
+            Text(text = feriado.nome, fontSize = 24.sp)
+            Text(
+                text = textoDias(diasAte(feriado.data)),
+                fontSize = 32.sp,
+                color = MaterialTheme.colorScheme.primary
+            )
+            Text(text = formatarData(feriado.data), fontSize = 14.sp)
+            avisoDiaDaSemana(feriado.data)?.let { Text(text = it, fontSize = 14.sp) }
         }
     }
 }
