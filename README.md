@@ -78,7 +78,7 @@ Todo o código está em [`app/src/main/java/com/example/feriados`](app/src/main/
 | `Descricoes.kt` | Explicação de cada feriado |
 | `ui/theme` | Cores e tipografia |
 
-Fora do código: [`firestore.rules`](firestore.rules) tem as regras de segurança da base de dados e [`plano.md`](plano.md) as regras de trabalho do projeto.
+Fora do código: [`firestore.rules`](firestore.rules) tem as regras de segurança da base de dados.
 
 ## Como correr
 
@@ -108,9 +108,9 @@ Há testes automáticos para as contas com datas (dias que faltam, mudança de h
 
 Cada pessoa só consegue ler e alterar os seus planos, guardados em `users/{uid}/planos`. As regras do Firestore validam os campos e o tamanho do texto (até 500 caracteres) e, ao editar um plano, só o texto pode mudar.
 
-## Forma de trabalhar
+## Ferramentas de apoio
 
-O projeto segue as regras de [`plano.md`](plano.md): passos pequenos, um commit por passo e mensagens de commit em português.
+Usei o Codex e o Claude como ferramentas de apoio na realização desta app.
 
 ## Licença
 
