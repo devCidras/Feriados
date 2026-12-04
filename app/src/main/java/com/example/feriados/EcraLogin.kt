@@ -46,6 +46,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.ViewModel
 import com.google.firebase.FirebaseNetworkException
+import com.google.firebase.FirebaseTooManyRequestsException
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.FirebaseAuthWeakPasswordException
 
@@ -125,6 +126,8 @@ internal class LoginViewModel : ViewModel() {
                 erro = when (resultado.exception) {
                     is FirebaseNetworkException -> "Verifica a ligação à internet e tenta novamente."
                     is FirebaseAuthWeakPasswordException -> "A palavra-passe não cumpre os requisitos do Firebase."
+                    // O Firebase bloqueia durante uns minutos depois de muitas tentativas seguidas.
+                    is FirebaseTooManyRequestsException -> "Demasiadas tentativas. Espera uns minutos e tenta novamente."
                     else -> if (registar) {
                         "Não foi possível registar a conta. Verifica os dados e tenta novamente."
                     } else {
