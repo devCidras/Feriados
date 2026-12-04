@@ -53,8 +53,8 @@ private fun CartaoFeriado(feriado: Feriado, aoClicar: () -> Unit) {
                 fontSize = 14.sp,
                 color = MaterialTheme.colorScheme.primary
             )
-            // Só aparece quando o feriado calha ao fim de semana.
-            fimDeSemana(feriado.data)?.let { Text(text = it, fontSize = 14.sp) }
+            // Fim de semana prolongado, ponte ou fim de semana (não aparece às quartas).
+            avisoDiaDaSemana(feriado.data)?.let { Text(text = it, fontSize = 14.sp) }
         }
     }
 }

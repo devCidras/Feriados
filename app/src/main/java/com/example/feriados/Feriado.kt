@@ -33,13 +33,17 @@ fun textoDias(dias: Int): String = when {
     else -> "Faltam $dias dias"
 }
 
-// Avisa quando o feriado calha a um sábado ou domingo (não dá folga extra).
-// Devolve null nos outros dias da semana.
-fun fimDeSemana(data: String): String? {
+// Diz o que o dia da semana do feriado significa para o descanso:
+// sábado ou domingo = não dá folga extra; sexta ou segunda = fim de semana prolongado;
+// terça ou quinta = dá para fazer ponte. Devolve null à quarta (não muda nada).
+fun avisoDiaDaSemana(data: String): String? {
     val dia = SimpleDateFormat("yyyy-MM-dd", Locale.US).parse(data) ?: return null
     return when (GregorianCalendar().apply { time = dia }.get(Calendar.DAY_OF_WEEK)) {
         Calendar.SATURDAY -> "Calha a um sábado"
         Calendar.SUNDAY -> "Calha a um domingo"
+        Calendar.FRIDAY, Calendar.MONDAY -> "Fim de semana prolongado"
+        Calendar.THURSDAY -> "Dá para fazer ponte na sexta"
+        Calendar.TUESDAY -> "Dá para fazer ponte na segunda"
         else -> null
     }
 }
