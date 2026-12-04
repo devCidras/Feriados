@@ -5,6 +5,8 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- Necessário para saber se o telemóvel tem ligação à internet (ex.: modo avião). -->
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- Necessário (Android 13 ou superior) para mostrar o lembrete na véspera de um feriado. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <application
         android:allowBackup="true"

@@ -59,6 +59,8 @@ dependencies {
     // Retrofit faz os pedidos à API; o conversor Gson transforma o JSON em objetos Kotlin.
     implementation(libs.retrofit)
     implementation(libs.retrofit.converter.gson)
+    // WorkManager corre o lembrete de feriado todos os dias, mesmo com a app fechada.
+    implementation(libs.work.runtime)
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
