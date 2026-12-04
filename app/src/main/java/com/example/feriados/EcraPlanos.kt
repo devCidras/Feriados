@@ -1,5 +1,7 @@
 package com.example.feriados
 
+import android.content.Context
+import android.content.Intent
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -22,6 +24,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
@@ -34,6 +37,7 @@ fun EcraPlanos(
     aoEditar: (String, String) -> Unit,
     aoApagar: (String) -> Unit
 ) {
+    val contexto = LocalContext.current
     // Id do plano que se quer apagar; enquanto não for null, aparece a confirmação.
     var idAApagar by rememberSaveable { mutableStateOf<String?>(null) }
     // Id do plano que se está a editar e o texto que se está a escrever.
@@ -116,6 +120,7 @@ fun EcraPlanos(
                         textoEditado = plano.texto
                         idAEditar = plano.id
                     },
+                    aoPartilhar = { partilharPlano(contexto, plano) },
                     aoApagar = { idAApagar = plano.id }
                 )
             }
@@ -123,9 +128,25 @@ fun EcraPlanos(
     }
 }
 
+// Abre a folha de partilha do Android (WhatsApp, mensagens, etc.) com o texto do plano.
+private fun partilharPlano(contexto: Context, plano: Plano) {
+    val texto = "Plano para o feriado ${plano.feriado.nome} " +
+        "(${formatarData(plano.feriado.data)}): ${plano.texto}"
+    val pedido = Intent(Intent.ACTION_SEND).apply {
+        type = "text/plain"
+        putExtra(Intent.EXTRA_TEXT, texto)
+    }
+    contexto.startActivity(Intent.createChooser(pedido, "Partilhar plano"))
+}
+
 // Um cartão por plano: o que se vai fazer, o feriado e a data.
 @Composable
-private fun CartaoPlano(plano: Plano, aoEditar: () -> Unit, aoApagar: () -> Unit) {
+private fun CartaoPlano(
+    plano: Plano,
+    aoEditar: () -> Unit,
+    aoPartilhar: () -> Unit,
+    aoApagar: () -> Unit
+) {
     Card(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(16.dp)) {
             Text(text = plano.texto, fontSize = 18.sp)
@@ -142,6 +163,9 @@ private fun CartaoPlano(plano: Plano, aoEditar: () -> Unit, aoApagar: () -> Unit
             Row {
                 TextButton(onClick = aoEditar) {
                     Text("Editar")
+                }
+                TextButton(onClick = aoPartilhar) {
+                    Text("Partilhar")
                 }
                 TextButton(onClick = aoApagar) {
                     Text("Apagar")
