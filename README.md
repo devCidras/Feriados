@@ -18,13 +18,17 @@
 
 ## Capturas de ecrã
 
+A app segue o tema do telemóvel, por isso também funciona em modo escuro.
+
+**Modo claro**
+
 <table>
   <tr>
-    <td align="center"><img src="docs/capturas/1-login.png" width="170" alt="Ecrã de login"></td>
-    <td align="center"><img src="docs/capturas/2-lista.png" width="170" alt="Lista de feriados"></td>
-    <td align="center"><img src="docs/capturas/3-detalhe.png" width="170" alt="Detalhe de um feriado"></td>
-    <td align="center"><img src="docs/capturas/4-planos.png" width="170" alt="Os meus planos"></td>
-    <td align="center"><img src="docs/capturas/5-sem-internet.png" width="170" alt="Lista sem internet"></td>
+    <td align="center"><img src="docs/capturas/claro/1-login.png" width="170" alt="Ecrã de login (modo claro)"></td>
+    <td align="center"><img src="docs/capturas/claro/2-lista.png" width="170" alt="Lista de feriados (modo claro)"></td>
+    <td align="center"><img src="docs/capturas/claro/3-detalhe.png" width="170" alt="Detalhe de um feriado (modo claro)"></td>
+    <td align="center"><img src="docs/capturas/claro/4-planos.png" width="170" alt="Os meus planos (modo claro)"></td>
+    <td align="center"><img src="docs/capturas/claro/5-sem-internet.png" width="170" alt="Lista sem internet (modo claro)"></td>
   </tr>
   <tr>
     <td align="center"><sub>Login</sub></td>
@@ -34,6 +38,31 @@
     <td align="center"><sub>Sem internet</sub></td>
   </tr>
 </table>
+
+**Modo escuro**
+
+<table>
+  <tr>
+    <td align="center"><img src="docs/capturas/escuro/1-login.png" width="170" alt="Ecrã de login (modo escuro)"></td>
+    <td align="center"><img src="docs/capturas/escuro/2-lista.png" width="170" alt="Lista de feriados (modo escuro)"></td>
+    <td align="center"><img src="docs/capturas/escuro/3-detalhe.png" width="170" alt="Detalhe de um feriado (modo escuro)"></td>
+    <td align="center"><img src="docs/capturas/escuro/4-planos.png" width="170" alt="Os meus planos (modo escuro)"></td>
+    <td align="center"><img src="docs/capturas/escuro/5-sem-internet.png" width="170" alt="Lista sem internet (modo escuro)"></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>Login</sub></td>
+    <td align="center"><sub>Próximos feriados</sub></td>
+    <td align="center"><sub>Detalhe</sub></td>
+    <td align="center"><sub>Os meus planos</sub></td>
+    <td align="center"><sub>Sem internet</sub></td>
+  </tr>
+</table>
+
+**Lembrete na véspera de um feriado**
+
+<p align="center">
+  <img src="docs/capturas/notificacao.png" width="380" alt="Notificação &quot;Amanhã é feriado&quot;">
+</p>
 
 ## Funcionalidades
 
