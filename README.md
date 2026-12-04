@@ -82,14 +82,15 @@ Fora do código: [`firestore.rules`](firestore.rules) tem as regras de seguranç
 ## Como correr
 
 1. Instala o [Android Studio](https://developer.android.com/studio) e clona o repositório.
-2. Abre a pasta do projeto, espera que o Gradle sincronize e corre a app num emulador ou telemóvel com Android 7.0 ou superior.
+2. Liga a app ao teu projeto Firebase (passos abaixo).
+3. Abre a pasta do projeto, espera que o Gradle sincronize e corre a app num emulador ou telemóvel com Android 7.0 ou superior.
 
-### Usar o teu próprio projeto Firebase
+### Ligar ao Firebase
 
-O ficheiro `app/google-services.json` liga a app ao projeto Firebase do autor. Para usares o teu:
+A app precisa do ficheiro `app/google-services.json`, que **não está no repositório**, porque cada pessoa usa o seu projeto Firebase. O ficheiro [`app/google-services.json.example`](app/google-services.json.example) mostra o formato.
 
 1. Cria um projeto na [consola do Firebase](https://console.firebase.google.com) e adiciona uma app Android com o id `com.example.feriados`.
-2. Descarrega o `google-services.json` e substitui o que está em `app/`.
+2. Descarrega o `google-services.json` e coloca-o na pasta `app/`.
 3. Em **Authentication**, ativa o método **Email/palavra-passe**.
 4. Em **Firestore Database**, cria uma base de dados com o ID `feriados`.
 5. No separador **Regras**, cola o conteúdo de [`firestore.rules`](firestore.rules) e publica.
