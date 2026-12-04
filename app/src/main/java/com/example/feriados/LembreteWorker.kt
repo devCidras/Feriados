@@ -9,8 +9,12 @@ import android.content.Intent
 import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
+import androidx.work.ExistingPeriodicWorkPolicy
+import androidx.work.PeriodicWorkRequestBuilder
+import androidx.work.WorkManager
 import androidx.work.Worker
 import androidx.work.WorkerParameters
+import java.util.concurrent.TimeUnit
 
 // Corre uma vez por dia (agendado em agendarLembretes): se amanhã é feriado, mostra uma notificação.
 // Usa a lista guardada na cache, por isso funciona com a app fechada e sem internet.
@@ -51,6 +55,17 @@ class LembreteWorker(contexto: Context, parametros: WorkerParameters) : Worker(c
 }
 
 const val CANAL = "lembretes_feriados"
+
+// Agenda a verificação diária: a primeira às 9h e depois de 24 em 24 horas.
+// KEEP = se já estiver agendada, deixa como está (assim não se repete de cada vez que a app abre).
+fun agendarLembretes(contexto: Context) {
+    criarCanal(contexto)
+    val pedido = PeriodicWorkRequestBuilder<LembreteWorker>(24, TimeUnit.HOURS)
+        .setInitialDelay(milissegundosAteAoLembrete(), TimeUnit.MILLISECONDS)
+        .build()
+    WorkManager.getInstance(contexto)
+        .enqueueUniquePeriodicWork("lembrete_diario", ExistingPeriodicWorkPolicy.KEEP, pedido)
+}
 
 // A partir do Android 8 as notificações têm de pertencer a um canal. Criar um canal que já existe não faz nada.
 fun criarCanal(contexto: Context) {

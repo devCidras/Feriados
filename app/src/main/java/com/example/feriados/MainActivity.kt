@@ -1,20 +1,28 @@
 package com.example.feriados
 
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.core.content.ContextCompat
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
@@ -30,6 +38,8 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         //enableEdgeToEdge() // se ativo pode-se não ver barra navegação na parte de baixo do ecrã
         val login = ViewModelProvider(this)[LoginViewModel::class.java]
+        // Agenda o lembrete diário de feriados (ver LembreteWorker.kt).
+        agendarLembretes(applicationContext)
         // setContent define o ecrã com Jetpack Compose (em vez de ficheiros XML).
         setContent {
             // Aplica o tema da app (cores e tipografia, ver pasta ui/theme).
@@ -49,6 +59,20 @@ private fun FeriadosApp(login: LoginViewModel) {
         val listener = FirebaseAuth.AuthStateListener { temSessao = it.currentUser != null }
         auth.addAuthStateListener(listener)
         onDispose { auth.removeAuthStateListener(listener) }
+    }
+
+    // A partir do Android 13 é preciso pedir licença para mostrar notificações. Pede-se uma vez, depois do login.
+    val contexto = LocalContext.current
+    val pedirPermissao = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {}
+    var jaPediu by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(temSessao) {
+        val precisaDePedir = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            ContextCompat.checkSelfPermission(contexto, Manifest.permission.POST_NOTIFICATIONS) !=
+            PackageManager.PERMISSION_GRANTED
+        if (temSessao && precisaDePedir && !jaPediu) {
+            jaPediu = true
+            pedirPermissao.launch(Manifest.permission.POST_NOTIFICATIONS)
+        }
     }
 
     if (temSessao) {
