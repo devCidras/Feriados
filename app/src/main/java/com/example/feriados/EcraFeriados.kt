@@ -19,7 +19,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 
 // Ecrã com a lista de feriados.
 @Composable
-fun EcraFeriados(aoEscolher: (Feriado) -> Unit) {
+fun EcraFeriados(planos: List<Plano>, aoEscolher: (Feriado) -> Unit) {
     // viewModel() cria o ViewModel na primeira vez e depois devolve sempre o mesmo.
     val dados = viewModel<FeriadosViewModel>()
 
@@ -37,10 +37,20 @@ fun EcraFeriados(aoEscolher: (Feriado) -> Unit) {
         ) {
             // O primeiro da lista é o próximo feriado: ganha um cartão grande no topo.
             dados.feriados.firstOrNull()?.let { proximo ->
-                item { CartaoDestaque(proximo, aoClicar = { aoEscolher(proximo) }) }
+                item {
+                    CartaoDestaque(
+                        proximo,
+                        numeroPlanos = planos.count { it.feriado == proximo },
+                        aoClicar = { aoEscolher(proximo) }
+                    )
+                }
             }
             items(dados.feriados.drop(1)) { feriado ->
-                CartaoFeriado(feriado, aoClicar = { aoEscolher(feriado) })
+                CartaoFeriado(
+                    feriado,
+                    numeroPlanos = planos.count { it.feriado == feriado },
+                    aoClicar = { aoEscolher(feriado) }
+                )
             }
         }
     }
@@ -48,7 +58,7 @@ fun EcraFeriados(aoEscolher: (Feriado) -> Unit) {
 
 // Cartão grande do próximo feriado, com os dias que faltam em destaque.
 @Composable
-private fun CartaoDestaque(feriado: Feriado, aoClicar: () -> Unit) {
+private fun CartaoDestaque(feriado: Feriado, numeroPlanos: Int, aoClicar: () -> Unit) {
     Card(
         onClick = aoClicar,
         modifier = Modifier.fillMaxWidth(),
@@ -64,13 +74,21 @@ private fun CartaoDestaque(feriado: Feriado, aoClicar: () -> Unit) {
             )
             Text(text = formatarData(feriado.data), fontSize = 14.sp)
             avisoDiaDaSemana(feriado.data)?.let { Text(text = it, fontSize = 14.sp) }
+            textoPlanos(numeroPlanos)?.let { Text(text = it, fontSize = 14.sp, color = MaterialTheme.colorScheme.tertiary) }
         }
     }
 }
 
+// "Tens 1 plano" / "Tens 2 planos". Devolve null quando ainda não há nenhum.
+private fun textoPlanos(numero: Int): String? = when (numero) {
+    0 -> null
+    1 -> "Tens 1 plano"
+    else -> "Tens $numero planos"
+}
+
 // Um cartão da lista: o nome do feriado e a data por baixo.
 @Composable
-private fun CartaoFeriado(feriado: Feriado, aoClicar: () -> Unit) {
+private fun CartaoFeriado(feriado: Feriado, numeroPlanos: Int, aoClicar: () -> Unit) {
     Card(onClick = aoClicar, modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(16.dp)) {
             Text(text = feriado.nome, fontSize = 18.sp)
@@ -82,6 +100,7 @@ private fun CartaoFeriado(feriado: Feriado, aoClicar: () -> Unit) {
             )
             // Fim de semana prolongado, ponte ou fim de semana (não aparece às quartas).
             avisoDiaDaSemana(feriado.data)?.let { Text(text = it, fontSize = 14.sp) }
+            textoPlanos(numeroPlanos)?.let { Text(text = it, fontSize = 14.sp, color = MaterialTheme.colorScheme.tertiary) }
         }
     }
 }

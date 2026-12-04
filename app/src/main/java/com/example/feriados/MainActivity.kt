@@ -98,7 +98,7 @@ fun AppNavigation(navController: NavHostController, uid: String) {
     NavHost(navController, startDestination = Destino.EcraFeriados.route) {
         // Rota "ecraferiados" -> mostra o ecrã de feriados.
         composable(Destino.EcraFeriados.route) {
-            EcraFeriados(aoEscolher = { feriado ->
+            EcraFeriados(planos = dadosPlanos.planos, aoEscolher = { feriado ->
                 nomeEscolhido = feriado.nome
                 dataEscolhida = feriado.data
                 // Mesmas opções da barra inferior, para os separadores continuarem a funcionar bem.
