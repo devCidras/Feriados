@@ -32,9 +32,9 @@ fun BottomNavigationBar(navController: NavController, appItems: List<Destino>) {
         appItems.forEach { item ->
             BottomNavigationItem(
                 // Ícone: branco se for o ecrã atual, esbatido (40%) se não for.
-                icon = { Icon(painterResource(id = item.icon), contentDescription = item.title, tint = if (currentRoute == item.route) Color.White else Color.White.copy(.4F)) },
-                // Texto por baixo do ícone, com a mesma lógica de cor.
-                label = { Text(text = item.title, fontSize = 10.sp, color = if (currentRoute == item.route) Color.White else Color.White.copy(.4F)) },
+                icon = { Icon(painterResource(id = item.icon), contentDescription = item.title, tint = if (currentRoute == item.route) Color.White else Color.White.copy(.7F)) },
+                // Texto por baixo do ícone, com a mesma lógica de cor (70% para ler bem sobre o azul).
+                label = { Text(text = item.title, fontSize = 10.sp, color = if (currentRoute == item.route) Color.White else Color.White.copy(.7F)) },
                 alwaysShowLabel = true,
                 // Marca o botão como selecionado se a rota atual for a dele.
                 selected = currentRoute == item.route,

@@ -1,19 +1,23 @@
 package com.example.feriados
 
 import android.Manifest
+import android.app.Activity
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -21,8 +25,10 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.core.content.ContextCompat
+import androidx.core.view.WindowCompat
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
@@ -36,7 +42,9 @@ import com.google.firebase.auth.FirebaseAuth
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        //enableEdgeToEdge() // se ativo pode-se não ver barra navegação na parte de baixo do ecrã
+        // Ecrã inteiro com barras do sistema transparentes (igual em todas as versões do Android).
+        // O Scaffold e a barra inferior já deixam espaço para as barras, por isso nada fica tapado.
+        enableEdgeToEdge()
         val login = ViewModelProvider(this)[LoginViewModel::class.java]
         // Agenda o lembrete diário de feriados (ver LembreteWorker.kt).
         agendarLembretes(applicationContext)
@@ -59,6 +67,19 @@ private fun FeriadosApp(login: LoginViewModel) {
         val listener = FirebaseAuth.AuthStateListener { temSessao = it.currentUser != null }
         auth.addAuthStateListener(listener)
         onDispose { auth.removeAuthStateListener(listener) }
+    }
+
+    // Ícones da barra de estado (hora, bateria) e da barra de navegação do Android.
+    // Com sessão iniciada as barras da app são azuis, por isso os ícones ficam brancos.
+    // No login o fundo segue o tema: ícones escuros no modo claro e claros no modo escuro.
+    val vista = LocalView.current
+    val modoEscuro = isSystemInDarkTheme()
+    SideEffect {
+        val janela = (vista.context as Activity).window
+        val controlo = WindowCompat.getInsetsController(janela, vista)
+        val iconesEscuros = !temSessao && !modoEscuro
+        controlo.isAppearanceLightStatusBars = iconesEscuros
+        controlo.isAppearanceLightNavigationBars = iconesEscuros
     }
 
     // A partir do Android 13 é preciso pedir licença para mostrar notificações. Pede-se uma vez, depois do login.

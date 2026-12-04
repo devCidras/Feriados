@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Modo escuro: a janela (fundo e barras do sistema) também fica escura. -->
+    <style name="Theme.Feriados" parent="android:Theme.Material.NoActionBar" />
+</resources>

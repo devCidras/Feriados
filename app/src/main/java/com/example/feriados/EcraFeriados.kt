@@ -62,19 +62,22 @@ private fun CartaoDestaque(feriado: Feriado, numeroPlanos: Int, aoClicar: () -> 
     Card(
         onClick = aoClicar,
         modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)
+        // Texto sempre na cor feita para este fundo (onPrimaryContainer), senão perde contraste no modo escuro.
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.primaryContainer,
+            contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+        )
     ) {
         Column(modifier = Modifier.padding(20.dp)) {
             Text(text = "Próximo feriado", fontSize = 14.sp)
             Text(text = feriado.nome, fontSize = 24.sp)
             Text(
                 text = textoDias(diasAte(feriado.data)),
-                fontSize = 32.sp,
-                color = MaterialTheme.colorScheme.primary
+                fontSize = 32.sp
             )
             Text(text = formatarData(feriado.data), fontSize = 14.sp)
             avisoDiaDaSemana(feriado.data)?.let { Text(text = it, fontSize = 14.sp) }
-            textoPlanos(numeroPlanos)?.let { Text(text = it, fontSize = 14.sp, color = MaterialTheme.colorScheme.tertiary) }
+            textoPlanos(numeroPlanos)?.let { Text(text = it, fontSize = 14.sp) }
         }
     }
 }
