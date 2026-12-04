@@ -1,13 +1,13 @@
 {
   "project_info": {
-    "project_number": "383639713300",
-    "project_id": "feriados-771f9",
-    "storage_bucket": "feriados-771f9.firebasestorage.app"
+    "project_number": "000000000000",
+    "project_id": "o-teu-projeto",
+    "storage_bucket": "o-teu-projeto.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:383639713300:android:ce54475f0eb675527dd901",
+        "mobilesdk_app_id": "1:000000000000:android:0000000000000000000000",
         "android_client_info": {
           "package_name": "com.example.feriados"
         }
@@ -15,7 +15,7 @@
       "oauth_client": [],
       "api_key": [
         {
-          "current_key": "AIzaSyAK4_Oz52jCz6xlrIDoToLZxIZlA-Drmes"
+          "current_key": "COLA-AQUI-A-TUA-CHAVE-DE-API"
         }
       ],
       "services": {

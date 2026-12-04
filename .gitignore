@@ -8,3 +8,6 @@
 .externalNativeBuild
 .cxx
 local.properties
+
+# Configuração do Firebase (cada pessoa usa a sua; ver google-services.json.example)
+/app/google-services.json
