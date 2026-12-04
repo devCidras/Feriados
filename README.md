@@ -96,6 +96,14 @@ A app precisa do ficheiro `app/google-services.json`, que **não está no reposi
 4. Em **Firestore Database**, cria uma base de dados com o ID `feriados`.
 5. No separador **Regras**, cola o conteúdo de [`firestore.rules`](firestore.rules) e publica.
 
+## Testes
+
+Há testes automáticos para as contas com datas (dias que faltam, mudança de hora, pontes) e para os filtros da lista de feriados. Correm no computador, sem emulador:
+
+```
+./gradlew testDebugUnitTest
+```
+
 ## Segurança dos dados
 
 Cada pessoa só consegue ler e alterar os seus planos, guardados em `users/{uid}/planos`. As regras do Firestore validam os campos e o tamanho do texto (até 500 caracteres) e, ao editar um plano, só o texto pode mudar.
