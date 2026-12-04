@@ -111,3 +111,7 @@ Cada pessoa só consegue ler e alterar os seus planos, guardados em `users/{uid}
 ## Forma de trabalhar
 
 O projeto segue as regras de [`plano.md`](plano.md): passos pequenos, um commit por passo e mensagens de commit em português.
+
+## Licença
+
+Distribuído com a licença [MIT](LICENSE).
