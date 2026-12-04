@@ -1,5 +1,7 @@
 package com.example.feriados
 
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.material.BottomNavigation
 import androidx.compose.material.BottomNavigationItem
 import androidx.compose.material.Icon
@@ -17,7 +19,12 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 @Composable
 fun BottomNavigationBar(navController: NavController, appItems: List<Destino>) {
     // Fundo roxo (cor definida em res/values/colors.xml) e conteúdo branco.
-    BottomNavigation(backgroundColor = colorResource(id = R.color.azul_principal), contentColor = Color.White) {
+    // windowInsets: afasta os botões da barra de navegação do Android (gestos ou 3 botões) e pinta o fundo por baixo dela.
+    BottomNavigation(
+        backgroundColor = colorResource(id = R.color.azul_principal),
+        contentColor = Color.White,
+        windowInsets = WindowInsets.navigationBars
+    ) {
         // Observa o ecrã atual; quando muda, a barra atualiza-se sozinha.
         val navBackStackEntry by navController.currentBackStackEntryAsState()
         val currentRoute = navBackStackEntry?.destination?.route
