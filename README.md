@@ -43,6 +43,7 @@
 - **Detalhe** com a explicação de porque é que o dia é feriado, a contagem de dias e o aviso da ponte.
 - **Planos** para cada feriado, ligados à conta e guardados no Firestore: criar, editar, apagar e **partilhar** (WhatsApp, mensagens, etc.). A lista atualiza-se em tempo real e os feriados que já têm plano mostram "Tens 1 plano".
 - **Funciona sem internet:** a última lista de feriados fica guardada no telemóvel. A app avisa quando perde a ligação e atualiza sozinha quando ela volta.
+- **Lembrete na véspera:** às 9h do dia anterior a um feriado a app mostra uma notificação ("Amanhã é feriado", com o nome e o aviso de ponte). Funciona com a app fechada e sem internet, e no Android 13 ou superior pede licença para mostrar notificações.
 - **Conta de utilizador** com email e palavra-passe (Firebase Authentication): iniciar sessão, registar e recuperar a palavra-passe.
 
 ## Tecnologias
@@ -56,6 +57,7 @@
 | Autenticação | Firebase Authentication |
 | Base de dados | Cloud Firestore |
 | Cache local | SharedPreferences |
+| Tarefas em segundo plano | WorkManager (lembrete diário) |
 | Versões do Android | minSdk 24 (Android 7.0), compileSdk e targetSdk 36 |
 
 ## Estrutura do código
@@ -75,6 +77,7 @@ Todo o código está em [`app/src/main/java/com/example/feriados`](app/src/main/
 | `ApiFeriados.kt`, `ProximosFeriados.kt` | Serviço Retrofit e filtro dos feriados nacionais futuros |
 | `Feriado.kt` | Modelo do feriado, formatação de datas, contagem de dias e aviso de ponte ou fim de semana |
 | `CacheFeriados.kt`, `LigacaoInternet.kt` | Cache no telemóvel e deteção de perda de ligação |
+| `Lembretes.kt`, `LembreteWorker.kt` | Lembrete diário: qual é o feriado de amanhã, a hora do aviso e a notificação (WorkManager) |
 | `Descricoes.kt` | Explicação de cada feriado |
 | `ui/theme` | Cores e tipografia |
 
@@ -98,7 +101,7 @@ A app precisa do ficheiro `app/google-services.json`, que **não está no reposi
 
 ## Testes
 
-Há testes automáticos para as contas com datas (dias que faltam, mudança de hora, pontes) e para os filtros da lista de feriados. Correm no computador, sem emulador:
+Há testes automáticos para as contas com datas (dias que faltam, mudança de hora, pontes), para os filtros da lista de feriados e para a regra do lembrete (só avisa na véspera, às 9h). Correm no computador, sem emulador:
 
 ```
 ./gradlew testDebugUnitTest
