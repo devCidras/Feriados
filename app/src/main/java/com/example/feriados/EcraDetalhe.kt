@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -37,6 +38,13 @@ fun EcraDetalhe(feriado: Feriado?, aoGuardarPlano: (Feriado, String) -> Unit) {
         } else {
             Text(text = feriado.nome, fontSize = 18.sp)
             Text(text = formatarData(feriado.data), fontSize = 14.sp)
+            Text(
+                text = textoDias(diasAte(feriado.data)),
+                fontSize = 14.sp,
+                color = MaterialTheme.colorScheme.primary
+            )
+            // Fim de semana prolongado, ponte ou fim de semana (não aparece às quartas).
+            avisoDiaDaSemana(feriado.data)?.let { Text(text = it, fontSize = 14.sp) }
             Spacer(Modifier.height(16.dp))
             Text(text = descricoes[feriado.nome] ?: "Sem descrição para este feriado.")
             Spacer(Modifier.height(24.dp))
