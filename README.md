@@ -37,10 +37,11 @@
 
 ## Funcionalidades
 
-- **Próximos feriados nacionais**, obtidos da API [Nager.Date](https://date.nager.at), com a data por extenso em português.
-- **Contagem de dias** em cada feriado ("Faltam 6 dias", "Amanhã", "É hoje") e aviso quando calha a um sábado ou domingo.
-- **Detalhe** com uma explicação de porque é que o dia é feriado.
-- **Planos** para cada feriado, ligados à conta e guardados no Firestore: criar, editar e apagar. A lista atualiza-se em tempo real.
+- **Próximos feriados nacionais**, obtidos da API [Nager.Date](https://date.nager.at), com a data por extenso em português e o próximo feriado em destaque no topo.
+- **Contagem de dias** em cada feriado ("Faltam 6 dias", "Amanhã", "É hoje").
+- **Pontes e fins de semana prolongados:** um feriado à sexta ou segunda dá "Fim de semana prolongado", à terça ou quinta "Dá para fazer ponte", e ao sábado ou domingo avisa que não há folga extra.
+- **Detalhe** com a explicação de porque é que o dia é feriado, a contagem de dias e o aviso da ponte.
+- **Planos** para cada feriado, ligados à conta e guardados no Firestore: criar, editar, apagar e **partilhar** (WhatsApp, mensagens, etc.). A lista atualiza-se em tempo real e os feriados que já têm plano mostram "Tens 1 plano".
 - **Funciona sem internet:** a última lista de feriados fica guardada no telemóvel. A app avisa quando perde a ligação e atualiza sozinha quando ela volta.
 - **Conta de utilizador** com email e palavra-passe (Firebase Authentication): iniciar sessão, registar e recuperar a palavra-passe.
 
@@ -65,14 +66,14 @@ Todo o código está em [`app/src/main/java/com/example/feriados`](app/src/main/
 |---|---|
 | `MainActivity.kt` | Ponto de entrada: decide entre login e app principal e define a navegação |
 | `EcraLogin.kt` | Ecrã de login, registo e recuperação de palavra-passe |
-| `EcraFeriados.kt` | Lista dos próximos feriados |
+| `EcraFeriados.kt` | Lista dos próximos feriados, com o próximo em destaque e a marca dos planos |
 | `EcraDetalhe.kt` | Detalhe de um feriado e formulário "Fazer plano" |
-| `EcraPlanos.kt` | Lista dos planos, com editar e apagar |
+| `EcraPlanos.kt` | Lista dos planos, com editar, partilhar e apagar |
 | `BarraTopo.kt`, `Utilitarios.kt`, `Destinos.kt` | Barra do topo, barra de navegação inferior e destinos |
 | `FeriadosViewModel.kt` | Estado da lista: pede à API, usa a cache e avisa quando não há internet |
 | `PlanosViewModel.kt` | Lê, cria, edita e apaga planos no Firestore |
 | `ApiFeriados.kt`, `ProximosFeriados.kt` | Serviço Retrofit e filtro dos feriados nacionais futuros |
-| `Feriado.kt` | Modelo do feriado, formatação de datas, contagem de dias e fim de semana |
+| `Feriado.kt` | Modelo do feriado, formatação de datas, contagem de dias e aviso de ponte ou fim de semana |
 | `CacheFeriados.kt`, `LigacaoInternet.kt` | Cache no telemóvel e deteção de perda de ligação |
 | `Descricoes.kt` | Explicação de cada feriado |
 | `ui/theme` | Cores e tipografia |
