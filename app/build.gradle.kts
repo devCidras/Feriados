@@ -68,8 +68,6 @@ dependencies {
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
     debugImplementation(libs.androidx.compose.ui.tooling)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
-    val nav_version = "2.8.2"
-    implementation("androidx.navigation:navigation-compose:$nav_version")
-    val compose_material_version = "1.7.3"
-    implementation("androidx.compose.material:material:$compose_material_version") // necessário para se poder usar a BottomNavigation
+    implementation(libs.navigation.compose)
+    implementation(libs.compose.material) // necessário para se poder usar a BottomNavigation
 }

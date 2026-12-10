@@ -13,6 +13,8 @@ firebaseAuth = "25.0.0"
 firebaseFirestore = "27.2.0"
 retrofit = "3.0.0"
 work = "2.10.0"
+navigationCompose = "2.8.2"
+composeMaterial = "1.7.3"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
@@ -35,6 +37,9 @@ firebase-firestore = { module = "com.google.firebase:firebase-firestore", versio
 retrofit = { module = "com.squareup.retrofit2:retrofit", version.ref = "retrofit" }
 retrofit-converter-gson = { module = "com.squareup.retrofit2:converter-gson", version.ref = "retrofit" }
 work-runtime = { module = "androidx.work:work-runtime", version.ref = "work" }
+navigation-compose = { group = "androidx.navigation", name = "navigation-compose", version.ref = "navigationCompose" }
+# BottomNavigation (Material 2) usada na barra de baixo.
+compose-material = { group = "androidx.compose.material", name = "material", version.ref = "composeMaterial" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
