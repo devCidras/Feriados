@@ -18,7 +18,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 // Barra de navegação inferior, reutilizável. Recebe o controlador e a lista de destinos.
 @Composable
 fun BottomNavigationBar(navController: NavController, appItems: List<Destino>) {
-    // Fundo roxo (cor definida em res/values/colors.xml) e conteúdo branco.
+    // Fundo azul (cor definida em res/values/colors.xml) e conteúdo branco.
     // windowInsets: afasta os botões da barra de navegação do Android (gestos ou 3 botões) e pinta o fundo por baixo dela.
     BottomNavigation(
         backgroundColor = colorResource(id = R.color.azul_principal),
@@ -31,7 +31,7 @@ fun BottomNavigationBar(navController: NavController, appItems: List<Destino>) {
         // Cria um botão para cada destino.
         appItems.forEach { item ->
             BottomNavigationItem(
-                // Ícone: branco se for o ecrã atual, esbatido (40%) se não for.
+                // Ícone: branco se for o ecrã atual, esbatido (70%) se não for.
                 icon = { Icon(painterResource(id = item.icon), contentDescription = item.title, tint = if (currentRoute == item.route) Color.White else Color.White.copy(.7F)) },
                 // Texto por baixo do ícone, com a mesma lógica de cor (70% para ler bem sobre o azul).
                 label = { Text(text = item.title, fontSize = 10.sp, color = if (currentRoute == item.route) Color.White else Color.White.copy(.7F)) },
