@@ -121,7 +121,7 @@ internal class LoginViewModel : ViewModel() {
         pedido.addOnCompleteListener { resultado ->
             aAutenticar = false
             if (resultado.isSuccessful) {
-                aoConcluir(if (registar) "Conta criada com sucesso!" else "Login efetuado com sucesso!")
+                aoConcluir(if (registar) "Conta criada com sucesso!" else "Sessão iniciada com sucesso!")
             } else {
                 erro = when (resultado.exception) {
                     is FirebaseNetworkException -> "Verifica a ligação à internet e tenta novamente."
@@ -174,7 +174,7 @@ internal fun EcraLogin(login: LoginViewModel) {
                     modifier = Modifier.size(120.dp)
                 )
                 Spacer(Modifier.height(8.dp))
-                Text("Feriados Login", fontSize = 28.sp)
+                Text("Iniciar sessão", fontSize = 28.sp)
                 Spacer(Modifier.height(16.dp))
 
                 OutlinedTextField(
@@ -227,7 +227,7 @@ internal fun EcraLogin(login: LoginViewModel) {
                     modifier = Modifier.fillMaxWidth(),
                     enabled = !login.aAutenticar
                 ) {
-                    Text("Registar Nova Conta")
+                    Text("Registar nova conta")
                 }
 
                 // Botão para recuperar a palavra-passe: usa o email escrito no campo acima.
