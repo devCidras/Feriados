@@ -45,6 +45,7 @@ fun EcraFeriados(planos: List<Plano>, aoEscolher: (Feriado) -> Unit) {
                     )
                 }
             }
+            // Os restantes feriados aparecem em cartões mais pequenos.
             items(dados.feriados.drop(1)) { feriado ->
                 CartaoFeriado(
                     feriado,

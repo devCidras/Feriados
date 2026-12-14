@@ -44,6 +44,7 @@ fun EcraPlanos(
     var idAEditar by rememberSaveable { mutableStateOf<String?>(null) }
     var textoEditado by rememberSaveable { mutableStateOf("") }
 
+    // Janela para editar o texto de um plano.
     idAEditar?.let { id ->
         AlertDialog(
             onDismissRequest = { idAEditar = null },
@@ -75,6 +76,7 @@ fun EcraPlanos(
         )
     }
 
+    // Janela a confirmar antes de apagar.
     idAApagar?.let { id ->
         AlertDialog(
             onDismissRequest = { idAApagar = null },
@@ -101,6 +103,7 @@ fun EcraPlanos(
         // Título do ecrã, com letra de tamanho 24.
         Text(text = "Os meus planos", fontSize = 24.sp)
         Spacer(Modifier.height(8.dp))
+        // Mostra o erro, o aviso de que está a carregar ou o de que não há planos.
         if (erro != null) {
             Text(text = erro, color = MaterialTheme.colorScheme.error)
         }
@@ -109,6 +112,7 @@ fun EcraPlanos(
         } else if (planos.isEmpty() && erro == null) {
             Text(text = "Ainda não tens planos. Escolhe um feriado e carrega em \"Fazer plano\".")
         }
+        // Lista com um cartão por cada plano.
         LazyColumn(
             modifier = Modifier.fillMaxWidth(),
             verticalArrangement = Arrangement.spacedBy(8.dp)

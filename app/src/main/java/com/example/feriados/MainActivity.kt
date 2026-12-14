@@ -63,6 +63,7 @@ private fun FeriadosApp(login: LoginViewModel) {
     val auth = login.auth
     var temSessao by remember(auth) { mutableStateOf(auth.currentUser != null) }
 
+    // Fica à escuta do Firebase: quando se entra ou sai da conta, muda o ecrã.
     DisposableEffect(auth) {
         val listener = FirebaseAuth.AuthStateListener { temSessao = it.currentUser != null }
         auth.addAuthStateListener(listener)
@@ -96,6 +97,7 @@ private fun FeriadosApp(login: LoginViewModel) {
         }
     }
 
+    // Com sessão iniciada mostra a app; sem sessão mostra o login.
     if (temSessao) {
         ProgramaPrincipal(uid = auth.currentUser?.uid.orEmpty())
     } else {

@@ -1,3 +1,4 @@
 <resources>
+    <!-- Nome da app. -->
     <string name="app_name">Feriados</string>
 </resources>

@@ -17,6 +17,7 @@ import kotlinx.coroutines.launch
 internal class FeriadosViewModel(application: Application) : AndroidViewModel(application) {
     private val cache = CacheFeriados(application)
 
+    // Lista que aparece no ecrã e mensagem de erro, se houver.
     var feriados by mutableStateOf<List<Feriado>>(emptyList())
         private set
 

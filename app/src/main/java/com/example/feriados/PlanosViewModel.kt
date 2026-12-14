@@ -18,6 +18,7 @@ private const val BASE_DE_DADOS = "feriados"
 
 // Lê, cria, edita e apaga os planos da conta "uid" no Firestore, em users/{uid}/planos.
 internal class PlanosViewModel(uid: String) : ViewModel() {
+    // O que o ecrã mostra: os planos, se ainda está a carregar e o erro.
     var planos by mutableStateOf<List<Plano>>(emptyList())
         private set
 
@@ -35,6 +36,7 @@ internal class PlanosViewModel(uid: String) : ViewModel() {
             .collection("users").document(uid).collection("planos")
     }
 
+    // Guarda a escuta do Firestore para a poder desligar depois.
     private var escuta: ListenerRegistration? = null
 
     // Fica à escuta: sempre que os planos mudam, a lista do ecrã atualiza-se.
@@ -89,6 +91,7 @@ internal class PlanosViewModel(uid: String) : ViewModel() {
         }
     }
 
+    // Apaga o plano pelo id.
     fun apagar(id: String) {
         erro = null
         colecao?.document(id)?.delete()?.addOnFailureListener {

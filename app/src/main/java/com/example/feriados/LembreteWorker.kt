@@ -24,6 +24,7 @@ class LembreteWorker(contexto: Context, parametros: WorkerParameters) : Worker(c
     // confirma, por isso o aviso "MissingPermission" do Android Studio não se aplica aqui.
     @SuppressLint("MissingPermission")
     override fun doWork(): Result {
+        // Se amanhã não é feriado, não faz nada.
         val feriado = feriadoDeAmanha(CacheFeriados(applicationContext).ler()) ?: return Result.success()
 
         val notificacoes = NotificationManagerCompat.from(applicationContext)
@@ -37,6 +38,7 @@ class LembreteWorker(contexto: Context, parametros: WorkerParameters) : Worker(c
             Intent(applicationContext, MainActivity::class.java),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
         )
+        // Monta a notificação: ícone, título e texto.
         val notificacao = NotificationCompat.Builder(applicationContext, CANAL)
             .setSmallIcon(R.drawable.baseline_event_24)
             .setContentTitle("Amanhã é feriado")

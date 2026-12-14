@@ -57,6 +57,7 @@ fun EcraDetalhe(feriado: Feriado?, aoGuardarPlano: (Feriado, String) -> Unit) {
 @Composable
 private fun FormularioPlano(feriado: Feriado, aoGuardar: (Feriado, String) -> Unit) {
     // Passar o feriado ao rememberSaveable limpa o formulário quando se escolhe outro.
+    // Se o campo do plano está aberto e o que lá está escrito.
     var aEscrever by rememberSaveable(feriado.data) { mutableStateOf(false) }
     var texto by rememberSaveable(feriado.data) { mutableStateOf("") }
 
@@ -67,6 +68,7 @@ private fun FormularioPlano(feriado: Feriado, aoGuardar: (Feriado, String) -> Un
         return
     }
 
+    // Campo para escrever o plano, até ao limite de letras.
     OutlinedTextField(
         value = texto,
         onValueChange = { texto = it.take(MAXIMO_TEXTO_PLANO) },
@@ -75,6 +77,7 @@ private fun FormularioPlano(feriado: Feriado, aoGuardar: (Feriado, String) -> Un
         modifier = Modifier.fillMaxWidth()
     )
     Spacer(Modifier.height(8.dp))
+    // Botões para guardar ou cancelar.
     Row {
         Button(
             onClick = {

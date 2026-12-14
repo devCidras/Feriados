@@ -20,6 +20,7 @@ interface ServicoFeriados {
     suspend fun obterFeriados(@Path("ano") ano: Int): List<FeriadoApi>
 }
 
+// Prepara o Retrofit, que faz os pedidos à API e transforma o JSON em objetos.
 object ApiFeriados {
     // "by lazy" = o serviço só é criado quando for usado pela primeira vez.
     val servico: ServicoFeriados by lazy {

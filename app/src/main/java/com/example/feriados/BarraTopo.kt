@@ -23,6 +23,7 @@ import androidx.compose.ui.res.stringResource
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun BarraTopo(aoTerminarSessao: () -> Unit) {
+    // Diz se o menu dos três pontos está aberto.
     var menuAberto by remember { mutableStateOf(false) }
 
     TopAppBar(
