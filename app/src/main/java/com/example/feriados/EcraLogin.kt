@@ -53,12 +53,15 @@ import com.google.firebase.auth.FirebaseAuthWeakPasswordException
 internal class LoginViewModel : ViewModel() {
     val auth: FirebaseAuth = FirebaseAuth.getInstance()
 
+    // True enquanto há um pedido ao Firebase por responder.
     var aAutenticar by mutableStateOf(false)
         private set
 
+    // Mensagem de erro a mostrar no ecrã, ou null se não houver erro.
     var erro by mutableStateOf<String?>(null)
         private set
 
+    // Apaga o erro quando o utilizador volta a escrever.
     fun limparErro() {
         erro = null
     }
@@ -95,14 +98,18 @@ internal class LoginViewModel : ViewModel() {
         }
     }
 
+    // Inicia sessão ou cria uma conta nova, conforme o valor de "registar".
+    // "aoConcluir" só é chamada quando corre bem, com a mensagem de sucesso.
     fun autenticar(
         email: String,
         palavraPasse: String,
         registar: Boolean,
         aoConcluir: (String) -> Unit
     ) {
+        // Ignora toques repetidos enquanto o pedido anterior não termina.
         if (aAutenticar) return
 
+        // Valida os campos antes de contactar o Firebase.
         val emailNormalizado = email.trim()
         erro = when {
             emailNormalizado.isEmpty() || palavraPasse.isEmpty() -> "Preenche o email e a palavra-passe."
@@ -112,17 +119,21 @@ internal class LoginViewModel : ViewModel() {
         if (erro != null) return
 
         aAutenticar = true
+        // O Firebase Authentication cria a conta ou confirma o email e a palavra-passe.
         val pedido = if (registar) {
             auth.createUserWithEmailAndPassword(emailNormalizado, palavraPasse)
         } else {
             auth.signInWithEmailAndPassword(emailNormalizado, palavraPasse)
         }
 
+        // A resposta do Firebase chega mais tarde; este bloco corre quando ela chega.
         pedido.addOnCompleteListener { resultado ->
             aAutenticar = false
             if (resultado.isSuccessful) {
+                // Entrega a mensagem de sucesso a quem chamou a função, que a mostra num Toast.
                 aoConcluir(if (registar) "Conta criada com sucesso!" else "Sessão iniciada com sucesso!")
             } else {
+                // Traduz o erro do Firebase para uma mensagem que o utilizador entenda.
                 erro = when (resultado.exception) {
                     is FirebaseNetworkException -> "Verifica a ligação à internet e tenta novamente."
                     is FirebaseAuthWeakPasswordException -> "A palavra-passe não cumpre os requisitos do Firebase."
@@ -139,13 +150,16 @@ internal class LoginViewModel : ViewModel() {
     }
 }
 
+// Desenha o ecrã de login e liga os botões ao LoginViewModel.
 @Composable
 internal fun EcraLogin(login: LoginViewModel) {
+    // O email mantém-se ao rodar o telemóvel; a palavra-passe não é guardada, por segurança.
     var email by rememberSaveable { mutableStateOf("") }
     var palavraPasse by remember { mutableStateOf("") }
     val contexto = LocalContext.current.applicationContext
     val foco = LocalFocusManager.current
 
+    // Fecha o teclado, pede o login ou o registo e mostra o Toast se correr bem.
     fun autenticar(registar: Boolean) {
         foco.clearFocus()
         login.autenticar(email, palavraPasse, registar) { mensagem ->
