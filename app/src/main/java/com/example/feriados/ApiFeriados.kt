@@ -15,7 +15,7 @@ data class FeriadoApi(
 
 // Pedidos disponíveis na API Nager.Date (https://date.nager.at).
 interface ServicoFeriados {
-    // Todos os feriados de Portugal num ano. "suspend" = tem de ser chamado numa corrotina.
+    // Todos os feriados de Portugal num ano. O "suspend" é para a app não bloquear enquanto espera pela resposta.
     @GET("api/v3/PublicHolidays/{ano}/PT")
     suspend fun obterFeriados(@Path("ano") ano: Int): List<FeriadoApi>
 }

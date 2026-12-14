@@ -41,7 +41,7 @@ internal class FeriadosViewModel(application: Application) : AndroidViewModel(ap
             erro = null // a ligação voltou: tira o aviso
             cache.guardar(feriados) // fica guardado para quando não houver internet
         } catch (e: CancellationException) {
-            throw e // a corrotina foi cancelada, não é um erro do pedido
+            throw e // o pedido foi cancelado, não é um erro
         } catch (e: IOException) {
             // IOException = falha de rede, por exemplo o telemóvel ter perdido a ligação.
             avisarSemInternet()
